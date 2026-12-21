@@ -1,0 +1,31 @@
+.stack {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.viewport {
+  position: fixed;
+  background: radial-gradient(ellipse at 24% 78%, var(--primary-foreground), var(--background) 64%, var(--border));
+}
+.layer { position: absolute; inset: 0; }
+.incoming {
+  opacity: 0;
+  transition: opacity calc(1ms * var(--dither-transition-ms)) var(--motion-ease);
+}
+.incoming[data-visible] { opacity: 1; }
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  opacity: 0;
+}
+.canvas[data-ready] {
+  opacity: 1;
+  transition: opacity var(--motion-fast) var(--motion-ease);
+}

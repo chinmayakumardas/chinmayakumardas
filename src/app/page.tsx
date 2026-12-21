@@ -1,20 +1,19 @@
-import { Hero } from "@/features/home/sections/Hero";
-import { SelectedWork } from "@/features/home/sections/SelectedWork";
-import { Needs } from "@/features/home/sections/Needs";
-import { Approach } from "@/features/home/sections/Approach";
-import { Services } from "@/features/home/sections/Services";
-import { ContactCTA } from "@/features/home/sections/ContactCTA";
+import { ArrowUpRight } from "lucide-react";
+import { RouteLink } from "@/components/effects/RouteEntrance";
+import { Button } from "@/components/ui/button";
+import { Hero } from "@/features/home/Hero";
 
-/** Home follows the reference: hero → work → needs → approach → services → contact. */
-export default function HomePage() {
+export default function Home() {
   return (
-    <>
-      <Hero />
-      <SelectedWork />
-      <Needs />
-      <Approach />
-      <Services />
-      <ContactCTA />
-    </>
+    <main>
+      <Hero>
+        <h1 className="max-w-[15ch] text-display text-balance">
+          I’m Chinmaya Kumar. <span className="text-muted-foreground">I build for the web.</span>
+        </h1>
+        <Button asChild effect="dither" variant="outline" className="mx-auto w-fit rounded-full">
+          <RouteLink href="/about">About <ArrowUpRight aria-hidden="true" className="size-3.5" /></RouteLink>
+        </Button>
+      </Hero>
+    </main>
   );
 }

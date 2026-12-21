@@ -1,0 +1,172 @@
+"use client";
+
+import { useEffect, useEffectEvent, useRef } from "react";
+import { useScrollFrames } from "@/components/ScrollProvider";
+import type { DitherEffect } from "./shader";
+import { createRenderer } from "./renderer";
+import styles from "./dither.module.css";
+
+const paletteNames = ["morning", "noon", "afternoon", "dusk", "night"] as const;
+export type DitherPalette = (typeof paletteNames)[number];
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
+const blend = (from: number, to: number, amount: number) => from + (to - from) * amount;
+
+function paletteValues(styles: CSSStyleDeclaration) {
+  return paletteNames.map((name) => styles.getPropertyValue(`--sky-${name}`).trim().split(/\s+/).flatMap((color) => {
+    const hex = color.slice(1);
+    const rgb = Number.parseInt(hex.length === 3 ? hex.replace(/./g, "$&$&") : hex, 16);
+    return [rgb >> 16, (rgb >> 8) & 255, rgb & 255].map((channel) => channel / 255);
+  }));
+}
+
+export type DitherOptions = {
+  palette?: DitherPalette;
+  cursor?: boolean;
+  scroll?: boolean;
+  onReady?: () => void;
+};
+
+export function DitherBackground({ effect = "ordered", palette: startingPalette = "morning", cursor = true, scroll = false, onReady }: DitherOptions & {
+  effect?: DitherEffect;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const subscribe = useScrollFrames();
+  const notifyReady = useEffectEvent(() => onReady?.());
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+
+    const styles = getComputedStyle(canvas);
+    const values = (property: string) => styles.getPropertyValue(property).trim().split(/\s+/).map(Number);
+    const read = (property: string) => Number(styles.getPropertyValue(property));
+    const palettes = paletteValues(styles);
+    const gradients = values("--sky-gradient-strengths");
+    const stops = values("--sky-stops");
+    const start = stops[paletteNames.indexOf(startingPalette)];
+    const palette = new Float32Array(12);
+    const cellSize = read("--dither-cell");
+    const pointerResponse = read("--pointer-response-ms");
+    const scrollResponse = read("--scroll-response-ms");
+    const revealDuration = read("--reveal-duration-ms");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+    let renderer = createRenderer(canvas, effect);
+    let time = 0;
+    let width = 1;
+    let height = 1;
+    let targetProgress = 0;
+    let progress = 0;
+    let targetLight = 0;
+    let light = 0;
+    let x = 0;
+    let y = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    function readScroll() {
+      const root = document.documentElement;
+      const distance = root.scrollHeight - root.clientHeight;
+      targetProgress = scroll && distance > 0 ? clamp(root.scrollTop / distance) : 0;
+    }
+
+    function paint() {
+      if (!renderer || !canvas) return;
+      const still = reduce.matches;
+      const scene = still ? 0 : progress;
+      const paletteProgress = blend(start, stops[stops.length - 1], scene);
+      let index = 0;
+      while (index < stops.length - 2 && paletteProgress > stops[index + 1]) index++;
+      const ratio = clamp((paletteProgress - stops[index]) / (stops[index + 1] - stops[index]));
+      const eased = ratio * ratio * (3 - 2 * ratio);
+      for (let i = 0; i < palette.length; i++) palette[i] = blend(palettes[index][i], palettes[index + 1][i], eased);
+      renderer.draw(
+        x, y, still ? 0 : light, scene, blend(gradients[index], gradients[index + 1], eased),
+        still ? 0 : time / 1000, still ? 1 : clamp(time / revealDuration), palette,
+      );
+      if (!canvas.hasAttribute("data-ready")) {
+        canvas.dataset.ready = "";
+        notifyReady();
+      }
+    }
+
+    const unsubscribe = subscribe((delta) => {
+      if (!renderer || reduce.matches) return;
+      const cursorEase = 1 - Math.exp(-delta / pointerResponse);
+      progress = blend(progress, targetProgress, 1 - Math.exp(-delta / scrollResponse));
+      x = blend(x, targetX, cursorEase);
+      y = blend(y, targetY, cursorEase);
+      light = blend(light, targetLight, cursorEase);
+      time += delta;
+      paint();
+    });
+
+    function resize() {
+      if (!canvas) return;
+      const bounds = canvas.getBoundingClientRect();
+      width = Math.max(1, bounds.width);
+      height = Math.max(1, bounds.height);
+      renderer?.resize(Math.ceil(width / cellSize), Math.ceil(height / cellSize));
+      readScroll();
+      paint();
+    }
+
+    function move(event: PointerEvent) {
+      if (!canvas || reduce.matches || event.pointerType === "touch") return;
+      const { left, top, right, bottom } = canvas.getBoundingClientRect();
+      if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) {
+        targetLight = 0;
+        return;
+      }
+      targetX = (event.clientX - left - width / 2) / height;
+      targetY = 0.5 - (event.clientY - top) / height;
+      targetLight = 1;
+    }
+
+    function leave() { targetLight = 0; }
+
+    function preferences() {
+      light = 0;
+      targetLight = 0;
+      resize();
+    }
+
+    function lost(event: Event) {
+      event.preventDefault();
+      renderer = null;
+      if (canvas) delete canvas.dataset.ready;
+    }
+
+    function restored() {
+      if (!canvas) return;
+      renderer = createRenderer(canvas, effect);
+      resize();
+    }
+
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", restored);
+    if (scroll) window.addEventListener("scroll", readScroll, { passive: true });
+    if (cursor) window.addEventListener("pointermove", move, { passive: true });
+    if (cursor) document.documentElement.addEventListener("pointerleave", leave);
+    reduce.addEventListener("change", preferences);
+    readScroll();
+    progress = targetProgress;
+    resize();
+
+    return () => {
+      unsubscribe();
+      observer.disconnect();
+      renderer?.dispose();
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restored);
+      window.removeEventListener("scroll", readScroll);
+      window.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", leave);
+      reduce.removeEventListener("change", preferences);
+    };
+  }, [cursor, effect, scroll, startingPalette, subscribe]);
+
+  return <canvas ref={ref} className={styles.canvas} data-effect={effect} data-palette={startingPalette} aria-hidden="true" />;
+}
