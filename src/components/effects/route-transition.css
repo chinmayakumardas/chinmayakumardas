@@ -1,28 +1,39 @@
-::view-transition-group(.route-change) { animation-duration: 620ms; }
-::view-transition-image-pair(.route-change) { isolation: auto; }
+::view-transition-group(.route-change) {
+  animation-duration: var(--route-duration);
+  animation-timing-function: var(--route-ease);
+}
+::view-transition-image-pair(.route-change) {
+  isolation: isolate;
+  transform-origin: center;
+  animation: route-zoom var(--route-duration) var(--route-ease) both;
+}
 
 ::view-transition-old(.route-change), ::view-transition-new(.route-change) {
   mix-blend-mode: normal;
   overflow: clip;
-  border-radius: var(--radius-lg);
 }
 
-::view-transition-old(.route-change) { animation: route-recede 620ms var(--motion-ease) both; }
-::view-transition-new(.route-change) { animation: route-arrive 620ms var(--motion-ease) both; }
+::view-transition-old(.route-change) { animation: route-outgoing var(--route-duration) steps(1, end) both; }
+::view-transition-new(.route-change) { animation: route-incoming var(--route-duration) linear both; }
 
-@keyframes route-recede {
-  0% { transform: scale(1); }
-  60%, 100% { transform: scale(.86); }
+@keyframes route-zoom {
+  0%, 100% { transform: scale(1); }
+  46%, 54% { transform: scale(.90); }
 }
 
-@keyframes route-arrive {
-  0% { transform: translateY(105%) scale(.86); }
-  62% { transform: translateY(0) scale(.86); }
-  100% { transform: translateY(0) scale(1); border-radius: 0; }
+@keyframes route-outgoing {
+  0% { opacity: 1; }
+  54%, 100% { opacity: 0; }
+}
+
+@keyframes route-incoming {
+  0%, 46% { opacity: 0; }
+  54%, 100% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(.route-change),
+  ::view-transition-image-pair(.route-change),
   ::view-transition-old(.route-change),
   ::view-transition-new(.route-change) { animation: none; }
 }

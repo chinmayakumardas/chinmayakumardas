@@ -46,6 +46,8 @@
   --border-width: 1px;
   --motion-fast: 160ms;
   --motion-ease: cubic-bezier(.2,.75,.25,1);
+  --route-duration: 900ms;
+  --route-ease: cubic-bezier(.35, 0, .2, 1);
 }
 
 @theme inline {
