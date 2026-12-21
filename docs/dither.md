@@ -66,7 +66,7 @@ The old canvas stays visible until the new one draws. Set `--dither-transition-m
 </footer>
 ```
 
-Available palettes are `morning`, `noon`, `afternoon`, `dusk`, and `night`. Palette changes on scroll are opt-in. Add `scroll` to move from the selected palette toward night as the page scrolls. The rest of the site keeps its own background settings.
+Available palettes are `morning`, `noon`, `afternoon`, `dusk`, and `night`. The global background scrolls through the morning and noon blues as the dither cloud field moves with the page. For an explicit effect, use `scroll="daylight"` to keep the palette in daylight or `scroll` to allow the full transition toward night.
 
 ## Disable interactions
 
@@ -74,7 +74,7 @@ Available palettes are `morning`, `noon`, `afternoon`, `dusk`, and `night`. Pale
 <DitherTransition scope="viewport" effect="ordered" cursor={false} scroll={false} />
 ```
 
-`cursor={false}` disables pointer lighting. `scroll={false}` keeps the selected palette and is the default.
+`cursor={false}` disables pointer lighting. `scroll={false}` keeps both the selected palette and the cloud position independent of scrolling. This is the default for explicitly mounted effects. Reduced motion pauses the scroll-driven effect.
 
 ## WebGL and CSS effects
 
@@ -161,20 +161,41 @@ Use plain numbers for the timing tokens. Keep the foreground and fill legible to
 
 Open an unused path such as `/404` on the running site. Next.js shows the fallback from `src/app/not-found.tsx` when a URL has no matching route. Hover **Back to home**, move the pointer away, then press Tab to check the keyboard sweep. Press Enter to check the return link. With reduced motion enabled, the colors switch instantly.
 
-## Hero typography and placement
+## Translucent panels
 
-The homepage uses Geist Sans and the shared `text-display` scale. In `src/app/globals.css`, each type token defines its size and line height, with tracking and weight where needed. Tailwind exposes the tokens as text utilities. [Homepage reference](https://varunkhandelwal.in/) · [Editorial reference](https://varunkhandelwal.in/accenture)
+Use `className="surface-sky rounded-panel p-panel-inset"` on any section panel over the shared dither. The tint and gradient in `src/app/globals.css` let the moving pixels show through. Set the overall width and gutters with `mx-auto w-full max-w-portfolio px-page-gutter`.
 
-```tsx
-import { Hero } from "@/features/home/Hero";
+## Global typography
 
-<Hero>
-  <h1 className="max-w-[15ch] text-balance text-display">
-    Your headline
-  </h1>
-</Hero>
-```
+Geist Sans is loaded in the root layout. The Tailwind type presets in `src/app/globals.css` define size, leading, tracking, and weight for each role. Apply them to the semantic element your content needs.
 
-Use `text-editorial-label` for metadata, `text-editorial-title` for page titles, `text-editorial-heading` for section headings, `text-editorial-lede` for summaries, and `text-editorial-body` for longer paragraphs.
+| Utility | Use |
+| --- | --- |
+| `text-display` | Homepage headline |
+| `text-editorial-title` | Page and major section titles |
+| `text-editorial-heading` | Section headings |
+| `text-editorial-subheading` | Card and article subheadings |
+| `text-editorial-lede` | Introductory paragraphs |
+| `text-editorial-body` | Default reading text |
+| `text-editorial-small` | Controls and secondary text |
+| `text-editorial-caption` | Figure captions and notes |
+| `text-editorial-label` | Metadata and short labels |
+| `text-editorial-numeral` | Large numbers, paired with `tabular-nums` where alignment matters |
+
+The display roles scale with the viewport. The Hero pairs `text-display` with `max-w-display-copy` and `text-balance` to keep the centered headline readable. The Hero and Selected Work are in `src/features/home`, and project copy lives in `src/content/work.ts`. The cover photos are illustrative. [Typography reference](https://varunkhandelwal.in/)
 
 The root layout wraps route content in a React ViewTransition. Use Next.js Link or RouteLink for internal navigation. The outgoing page recedes and the incoming page rises while the layout and dither canvas stay mounted. Reduced motion skips the animation. Background and motion styles live in component CSS Modules. The shared color, font, and motion tokens stay in `src/app/globals.css`.
+
+## Project cover photos
+
+- ERP billing. [Tom Shutkin on Pexels](https://www.pexels.com/photo/man-analyzing-stock-market-data-on-laptop-41751709/)
+- Scroll-reactive dither. [Rafael Minguet Delgado on Pexels](https://www.pexels.com/photo/vibrant-blue-light-trails-abstract-art-40726714/)
+
+- Fieldwork Studio. [Ivan Babydov on Pexels](https://www.pexels.com/photo/desk-in-an-office-7789618/)
+- Gridline Offices. [Possessed Photography on Unsplash](https://unsplash.com/photos/blue-and-white-glass-building-UNZkwMkf6AM)
+
+## Local development
+
+Run `npm run dev` for the Webpack development server. Tailwind is configured through PostCSS so development and production use the same CSS pipeline.
+
+If Next.js reports Windows access denied for a file under `.next/dev`, stop the development server before renaming that generated directory and restarting. Next.js recreates it on startup. The panic log in the Windows temporary directory shows the exact file write that failed.

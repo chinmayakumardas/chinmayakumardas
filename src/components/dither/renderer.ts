@@ -52,7 +52,7 @@ export function createRenderer(canvas: HTMLCanvasElement, effect: DitherEffect) 
     resolution: gl.getUniformLocation(program, "resolution"),
     pointer: gl.getUniformLocation(program, "pointer"),
     hover: gl.getUniformLocation(program, "hover"),
-    progress: gl.getUniformLocation(program, "progress"),
+    travel: gl.getUniformLocation(program, "scrollTravel"),
     gradient: gl.getUniformLocation(program, "gradientStrength"),
     clock: gl.getUniformLocation(program, "clock"),
     reveal: gl.getUniformLocation(program, "revealProgress"),
@@ -66,10 +66,10 @@ export function createRenderer(canvas: HTMLCanvasElement, effect: DitherEffect) 
       gl.viewport(0, 0, width, height);
       gl.uniform2f(uniform.resolution, width, height);
     },
-    draw(x: number, y: number, hover: number, progress: number, gradient: number, seconds: number, reveal: number, palette: Float32Array) {
+    draw(x: number, y: number, hover: number, travel: number, gradient: number, seconds: number, reveal: number, palette: Float32Array) {
       gl.uniform2f(uniform.pointer, x, y);
       gl.uniform1f(uniform.hover, hover);
-      gl.uniform1f(uniform.progress, progress);
+      gl.uniform1f(uniform.travel, travel);
       gl.uniform1f(uniform.gradient, gradient);
       gl.uniform1f(uniform.clock, seconds);
       gl.uniform1f(uniform.reveal, reveal);

@@ -22,7 +22,7 @@ function paletteValues(styles: CSSStyleDeclaration) {
 export type DitherOptions = {
   palette?: DitherPalette;
   cursor?: boolean;
-  scroll?: boolean;
+  scroll?: boolean | "daylight";
   onReady?: () => void;
 };
 
@@ -44,6 +44,7 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
     const gradients = values("--sky-gradient-strengths");
     const stops = values("--sky-stops");
     const start = stops[paletteNames.indexOf(startingPalette)];
+    const end = scroll === "daylight" ? Math.max(start, stops[1]) : stops[stops.length - 1];
     const palette = new Float32Array(12);
     const cellSize = read("--dither-cell");
     const pointerResponse = read("--pointer-response-ms");
@@ -57,6 +58,8 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
     let height = 1;
     let targetProgress = 0;
     let progress = 0;
+    let targetTravel = 0;
+    let travel = 0;
     let targetLight = 0;
     let light = 0;
     let x = 0;
@@ -68,20 +71,21 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
       const root = document.documentElement;
       const distance = root.scrollHeight - root.clientHeight;
       targetProgress = scroll && distance > 0 ? clamp(root.scrollTop / distance) : 0;
+      targetTravel = scroll ? Math.max(0, root.scrollTop) / height : 0;
     }
 
     function paint() {
       if (!renderer || !canvas) return;
       const still = reduce.matches;
       const scene = still ? 0 : progress;
-      const paletteProgress = blend(start, stops[stops.length - 1], scene);
+      const paletteProgress = blend(start, end, scene);
       let index = 0;
       while (index < stops.length - 2 && paletteProgress > stops[index + 1]) index++;
       const ratio = clamp((paletteProgress - stops[index]) / (stops[index + 1] - stops[index]));
       const eased = ratio * ratio * (3 - 2 * ratio);
       for (let i = 0; i < palette.length; i++) palette[i] = blend(palettes[index][i], palettes[index + 1][i], eased);
       renderer.draw(
-        x, y, still ? 0 : light, scene, blend(gradients[index], gradients[index + 1], eased),
+        x, y, still ? 0 : light, still ? 0 : travel, blend(gradients[index], gradients[index + 1], eased),
         still ? 0 : time / 1000, still ? 1 : clamp(time / revealDuration), palette,
       );
       if (!canvas.hasAttribute("data-ready")) {
@@ -93,7 +97,9 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
     const unsubscribe = subscribe((delta) => {
       if (!renderer || reduce.matches) return;
       const cursorEase = 1 - Math.exp(-delta / pointerResponse);
-      progress = blend(progress, targetProgress, 1 - Math.exp(-delta / scrollResponse));
+      const scrollEase = 1 - Math.exp(-delta / scrollResponse);
+      progress = blend(progress, targetProgress, scrollEase);
+      travel = blend(travel, targetTravel, scrollEase);
       x = blend(x, targetX, cursorEase);
       y = blend(y, targetY, cursorEase);
       light = blend(light, targetLight, cursorEase);
@@ -151,9 +157,10 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
     if (cursor) window.addEventListener("pointermove", move, { passive: true });
     if (cursor) document.documentElement.addEventListener("pointerleave", leave);
     reduce.addEventListener("change", preferences);
-    readScroll();
-    progress = targetProgress;
     resize();
+    progress = targetProgress;
+    travel = targetTravel;
+    paint();
 
     return () => {
       unsubscribe();

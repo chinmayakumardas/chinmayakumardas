@@ -1,9 +1,13 @@
-import type { ReactNode } from "react";
-
-export function Hero({ children }: { children?: ReactNode }) {
+export function Hero() {
   return (
-    <div className="mx-auto grid min-h-svh w-full max-w-6xl place-content-center gap-5 px-6 py-16 text-center sm:px-10 lg:px-16">
-      {children}
-    </div>
+    <section
+      aria-labelledby="intro"
+      className="grid min-h-[calc(100svh-var(--site-header-height))] place-items-center px-page-gutter py-14 text-center sm:py-20"
+    >
+      <h1 id="intro" className="max-w-display-copy text-display text-balance text-sky-ink">
+        I’m Chinmaya Kumar, a frontend developer.{" "}
+        <span className="text-sky-muted">I build billing interfaces and experiment with web motion.</span>
+      </h1>
+    </section>
   );
 }

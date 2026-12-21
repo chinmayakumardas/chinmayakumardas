@@ -7,7 +7,7 @@ import { ScrollProvider } from "@/components/ScrollProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Chinmaya Kumar — Frontend Developer", template: "%s · Chinmaya Kumar" },
+  title: { default: "Chinmaya Kumar,Frontend Developer,Design Engg", template: "%s · Chinmaya Kumar" },
   description: "The portfolio of Chinmaya Kumar, a frontend developer based in Bhubaneswar, India.",
 };
 
