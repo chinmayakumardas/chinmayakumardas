@@ -6,14 +6,16 @@ import { cn } from "@/lib/utils";
 import { ButtonDither } from "./ButtonDither";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-transparent text-editorial-small font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-transparent action-type outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         outline: "border-border bg-background hover:bg-accent hover:text-accent-foreground",
+        iconLink: "border-transparent bg-transparent hover:bg-night/40 focus-visible:ring-night-action",
+        night: "bg-night-action text-night-action-ink hover:bg-night-action-hover focus-visible:ring-night-action",
       },
-      size: { default: "h-11 px-4", sm: "h-9 px-3" },
+      size: { default: "h-control px-4", sm: "h-9 px-3", icon: "size-control p-0" },
     },
     defaultVariants: { variant: "default", size: "default" },
   },

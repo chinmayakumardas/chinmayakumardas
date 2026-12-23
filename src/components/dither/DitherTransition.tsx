@@ -12,8 +12,9 @@ const backgrounds = {
   "pixel-reveal": PixelRevealDither,
 };
 
-function Layer({ effect, incoming, complete, ...options }: Selection & {
+function Layer({ effect, incoming, complete, revealOnView, ...options }: Selection & {
   incoming: boolean;
+  revealOnView: boolean;
   complete: () => void;
 }) {
   const [ready, setReady] = useState(false);
@@ -37,7 +38,7 @@ function Layer({ effect, incoming, complete, ...options }: Selection & {
         if (incoming && event.target === event.currentTarget && event.propertyName === "opacity") complete();
       }}
     >
-      <Effect {...options} onReady={() => setReady(true)} />
+      <Effect {...options} revealOnView={revealOnView} onReady={() => setReady(true)} />
     </div>
   );
 }
@@ -52,15 +53,15 @@ function DitherLayers({ effect, scope = "section", ...options }: Selection & {
   return (
     <div className={[styles.stack, scope === "viewport" && styles.viewport].filter(Boolean).join(" ")} aria-hidden="true">
       {layers.map((layer) => (
-        <Layer key={layer} effect={layer} incoming={layer !== current} {...options} complete={complete} />
+        <Layer key={layer} effect={layer} incoming={layer !== current} revealOnView={scope === "section"} {...options} complete={complete} />
       ))}
     </div>
   );
 }
 
-type Selection = { effect: DitherEffect } & Omit<DitherOptions, "onReady">;
+type Selection = { effect: DitherEffect } & Omit<DitherOptions, "onReady" | "revealOnView">;
 
-const ordered: Selection = { effect: "ordered", scroll: "daylight" };
+const ordered: Selection = { effect: "ordered", scroll: "footer-night" };
 const requests = new Set<Selection>();
 const listeners = new Set<() => void>();
 let selection = ordered;

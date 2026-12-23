@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { GlobalDither } from "@/components/dither/DitherTransition";
 import { RouteEntrance } from "@/components/effects/RouteEntrance";
 import { ScrollProvider } from "@/components/ScrollProvider";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,10 +17,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body className={GeistSans.variable}>
         <ScrollProvider>
-          <RouteEntrance>
+          <div className="relative isolate min-h-svh bg-background">
             <GlobalDither />
-            {children}
-          </RouteEntrance>
+            <RouteEntrance>{children}</RouteEntrance>
+            <SiteFooter />
+          </div>
         </ScrollProvider>
       </body>
     </html>

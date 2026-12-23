@@ -6,7 +6,10 @@
 }
 .viewport {
   position: fixed;
-  background: radial-gradient(ellipse at 24% 78%, var(--primary-foreground), var(--background) 64%, var(--border));
+  background-color: var(--background);
+  background-image: var(--morning-still);
+  background-size: 100% 100%;
+  image-rendering: pixelated;
 }
 .layer { position: absolute; inset: 0; }
 .incoming {
@@ -27,5 +30,4 @@
 }
 .canvas[data-ready] {
   opacity: 1;
-  transition: opacity var(--motion-fast) var(--motion-ease);
 }

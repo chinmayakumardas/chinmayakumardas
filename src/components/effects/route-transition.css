@@ -2,33 +2,35 @@
   animation-duration: var(--route-duration);
   animation-timing-function: var(--route-ease);
 }
+
 ::view-transition-image-pair(.route-change) {
   isolation: isolate;
-  transform-origin: center;
+  transform-origin: center min(50%, 50svh);
   animation: route-zoom var(--route-duration) var(--route-ease) both;
 }
 
-::view-transition-old(.route-change), ::view-transition-new(.route-change) {
+::view-transition-old(.route-change),
+::view-transition-new(.route-change) {
   mix-blend-mode: normal;
   overflow: clip;
 }
 
-::view-transition-old(.route-change) { animation: route-outgoing var(--route-duration) steps(1, end) both; }
-::view-transition-new(.route-change) { animation: route-incoming var(--route-duration) linear both; }
+::view-transition-new(.route-change) {
+  animation: route-swap var(--route-duration) linear both;
+}
+
+::view-transition-old(.route-change) {
+  animation: none;
+}
 
 @keyframes route-zoom {
-  0%, 100% { transform: scale(1); }
-  46%, 54% { transform: scale(.90); }
+  from, to { transform: scale(1); }
+  50% { transform: scale(.94); }
 }
 
-@keyframes route-outgoing {
-  0% { opacity: 1; }
-  54%, 100% { opacity: 0; }
-}
-
-@keyframes route-incoming {
-  0%, 46% { opacity: 0; }
-  54%, 100% { opacity: 1; }
+@keyframes route-swap {
+  0%, 39% { opacity: 0; }
+  61%, 100% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

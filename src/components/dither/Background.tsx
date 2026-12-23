@@ -22,11 +22,12 @@ function paletteValues(styles: CSSStyleDeclaration) {
 export type DitherOptions = {
   palette?: DitherPalette;
   cursor?: boolean;
-  scroll?: boolean | "daylight";
+  scroll?: boolean | "daylight" | "footer-night";
   onReady?: () => void;
+  revealOnView?: boolean;
 };
 
-export function DitherBackground({ effect = "ordered", palette: startingPalette = "morning", cursor = true, scroll = false, onReady }: DitherOptions & {
+export function DitherBackground({ effect = "ordered", palette: startingPalette = "morning", cursor = true, scroll = false, onReady, revealOnView = false }: DitherOptions & {
   effect?: DitherEffect;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -44,7 +45,9 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
     const gradients = values("--sky-gradient-strengths");
     const stops = values("--sky-stops");
     const start = stops[paletteNames.indexOf(startingPalette)];
-    const end = scroll === "daylight" ? Math.max(start, stops[1]) : stops[stops.length - 1];
+    const day = Math.max(start, stops[1]);
+    const night = stops[stops.length - 1];
+    const footer = scroll === "footer-night" ? document.querySelector("[data-dither-night]") : null;
     const palette = new Float32Array(12);
     const cellSize = read("--dither-cell");
     const pointerResponse = read("--pointer-response-ms");
@@ -54,10 +57,12 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
 
     let renderer = createRenderer(canvas, effect);
     let time = 0;
+    let revealTime = 0;
+    let revealStarted = !revealOnView || effect !== "pixel-reveal";
     let width = 1;
     let height = 1;
-    let targetProgress = 0;
-    let progress = 0;
+    let targetProgress = start;
+    let progress = start;
     let targetTravel = 0;
     let travel = 0;
     let targetLight = 0;
@@ -70,15 +75,21 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
     function readScroll() {
       const root = document.documentElement;
       const distance = root.scrollHeight - root.clientHeight;
-      targetProgress = scroll && distance > 0 ? clamp(root.scrollTop / distance) : 0;
+      const pageProgress = scroll && distance > 0 ? clamp(root.scrollTop / distance) : 0;
+      targetProgress = blend(start, scroll === true ? night : day, pageProgress);
+      if (footer) {
+        const screen = root.clientHeight;
+        const footerTop = footer.getBoundingClientRect().top;
+        const dusk = clamp((1.25 * screen - footerTop) / (0.5 * screen));
+        targetProgress = blend(targetProgress, night, dusk * dusk * (3 - 2 * dusk));
+      }
       targetTravel = scroll ? Math.max(0, root.scrollTop) / height : 0;
     }
 
     function paint() {
       if (!renderer || !canvas) return;
       const still = reduce.matches;
-      const scene = still ? 0 : progress;
-      const paletteProgress = blend(start, end, scene);
+      const paletteProgress = still ? start : progress;
       let index = 0;
       while (index < stops.length - 2 && paletteProgress > stops[index + 1]) index++;
       const ratio = clamp((paletteProgress - stops[index]) / (stops[index + 1] - stops[index]));
@@ -86,7 +97,7 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
       for (let i = 0; i < palette.length; i++) palette[i] = blend(palettes[index][i], palettes[index + 1][i], eased);
       renderer.draw(
         x, y, still ? 0 : light, still ? 0 : travel, blend(gradients[index], gradients[index + 1], eased),
-        still ? 0 : time / 1000, still ? 1 : clamp(time / revealDuration), palette,
+        still ? 0 : time / 1000, still ? 1 : clamp(revealTime / revealDuration), palette,
       );
       if (!canvas.hasAttribute("data-ready")) {
         canvas.dataset.ready = "";
@@ -104,6 +115,7 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
       y = blend(y, targetY, cursorEase);
       light = blend(light, targetLight, cursorEase);
       time += delta;
+      if (revealStarted) revealTime += delta;
       paint();
     });
 
@@ -149,6 +161,13 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
       resize();
     }
 
+    const visibility = revealStarted ? null : new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      revealStarted = true;
+      visibility?.disconnect();
+    });
+    visibility?.observe(canvas);
+
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     canvas.addEventListener("webglcontextlost", lost);
@@ -165,6 +184,7 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
     return () => {
       unsubscribe();
       observer.disconnect();
+      visibility?.disconnect();
       renderer?.dispose();
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", restored);
@@ -173,7 +193,7 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
       document.documentElement.removeEventListener("pointerleave", leave);
       reduce.removeEventListener("change", preferences);
     };
-  }, [cursor, effect, scroll, startingPalette, subscribe]);
+  }, [cursor, effect, revealOnView, scroll, startingPalette, subscribe]);
 
-  return <canvas ref={ref} className={styles.canvas} data-effect={effect} data-palette={startingPalette} aria-hidden="true" />;
+  return <canvas ref={ref} className={styles.canvas} data-effect={effect} data-palette={startingPalette} data-dither-journey={scroll === "footer-night" ? "" : undefined} aria-hidden="true" />;
 }
