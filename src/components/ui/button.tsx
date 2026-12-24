@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { ButtonDither } from "./ButtonDither";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-transparent action-type outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border border-transparent action-type outline-none motion-safe:transition-[color,background-color,border-color,transform] motion-safe:duration-(--motion-fast) motion-safe:active:translate-y-px focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {

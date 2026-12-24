@@ -24,3 +24,12 @@ export const work = [
     image: "https://images.pexels.com/photos/14024792/pexels-photo-14024792.jpeg?auto=compress&cs=tinysrgb&w=1600",
   },
 ] as const;
+
+export const workIndex = [
+  { slug: "agency-marketing-site", title: "Creative Agency Marketing Site", category: "Creative agency", year: 2023 },
+  { slug: "product-launch-page", title: "Product Launch Landing Page", category: "Software startup", year: 2025 },
+  { slug: "fintech-onboarding", title: "Fintech Onboarding Flow", category: "Fintech product", year: 2024 },
+  { slug: "booking-app-design", title: "Mobile Booking App Design", category: "Local services", year: 2025 },
+  { slug: "commerce-dashboard", title: "Commerce Analytics Dashboard", category: "E-commerce team", year: 2025 },
+  { slug: "inventory-tool", title: "Internal Inventory Tool", category: "Small retailer", year: 2024 },
+] as const;

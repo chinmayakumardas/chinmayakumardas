@@ -65,7 +65,7 @@ The old canvas stays visible until the new one draws. Set `--dither-transition-m
 </footer>
 ```
 
-On the shared footer, the single viewport canvas reaches the night palette as the footer approaches. This keeps the cloud movement continuous. A static night background is used when WebGL or motion is unavailable. Available palettes are `morning`, `noon`, `afternoon`, `dusk`, and `night`. The global background scrolls through the morning and noon blues as the dither cloud field moves with the page. For an explicit effect, use `scroll="daylight"` to keep the palette in daylight or `scroll` to allow the full transition toward night.
+On the shared footer, the single viewport canvas reaches the night palette as the footer approaches. This keeps the cloud movement continuous. A static night background is used when WebGL or motion is unavailable. The viewport blends directly from morning to night. Noon, afternoon, and dusk remain in the global CSS as reserved palettes. Pass `scroll` to an explicit effect to blend toward night over the full page scroll.
 
 ## Disable interactions
 
@@ -78,35 +78,6 @@ On the shared footer, the single viewport canvas reaches the night palette as th
 ## WebGL and CSS effects
 
 The WebGL background in `src/components/dither` draws one low-resolution triangle and uses an ordered Bayer grid to quantize the procedural artwork. CSS scales the canvas with crisp pixels. `DitherTransition` owns canvas creation and cleanup through the shared renderer. Place it inside a page or section and use the existing root scroll provider. Static morning and night snapshots of the ordered shader paint before WebGL initializes. Keep the files in `public/images/dither` in sync with the opening shader palette and composition when changing either. Explicit effect changes still crossfade between mounted canvases.
-
-The heading, media, and action components use lightweight CSS stipple patterns. They run independently of WebGL and respect reduced motion. The media component adds a resolving texture over your own artwork. It works with images, illustrations, and videos.
-
-## Hero and About headings
-
-On the reference homepage, the opening type sits over a live background. Section headings, the About introduction, and project titles resolve from a pixel pattern into solid text. Use the same principle with your own type, layout, and copy. [Home](https://varunkhandelwal.in/) · [About](https://varunkhandelwal.in/about-me) · [Work detail](https://varunkhandelwal.in/accenture)
-
-```tsx
-import { DitherHeading } from "@/components/effects/DitherHeading";
-
-<DitherHeading as="h1">Frontend developer</DitherHeading>
-```
-
-Choose `as="h2"` for a section such as Selected Work. The heading remains semantic and its text is rendered once.
-
-## Work imagery
-
-The reference work previews use coarse pixels and resolve into sharper imagery. Wrap original project media in `DitherMedia` for a texture that fades away as the image settles.
-
-```tsx
-import Image from "next/image";
-import { DitherMedia } from "@/components/effects/DitherMedia";
-
-<DitherMedia className="rounded-lg">
-  <Image src="/images/my-project.webp" alt="Invoice screen" width={1200} height={800} />
-</DitherMedia>
-```
-
-Use a source file that exists in `public/images`. Keep the image alt text and link semantics in your own project card. The CSS texture is an overlay. Use `DitherTransition` for actual four-tone WebGL artwork.
 
 ## Buttons and links
 
@@ -185,21 +156,15 @@ Geist Sans is loaded in the root layout. The Tailwind type presets in `src/app/g
 
 The display roles scale with the viewport. The Hero pairs `text-display` with `max-w-display-copy` and `text-balance` to keep the centered headline readable. The Hero and Selected Work are in `src/features/home`, and project copy lives in `src/content/work.ts`. The cover photos are illustrative. [Typography reference](https://varunkhandelwal.in/)
 
-The root layout wraps route content in a React ViewTransition. Use Next.js Link for internal navigation. Only pathname changes share the route transition. The footer and background sit outside the animated route content. The outgoing page recedes and the incoming page rises while the layout and dither canvas stay mounted. Reduced motion skips the animation. Background and motion styles live in component CSS Modules. The shared color, font, and motion tokens stay in `src/app/globals.css`.
-
-## Project cover photos
-
-- ERP billing. [Tom Shutkin on Pexels](https://www.pexels.com/photo/man-analyzing-stock-market-data-on-laptop-41751709/)
-- Scroll-reactive dither. [Rafael Minguet Delgado on Pexels](https://www.pexels.com/photo/vibrant-blue-light-trails-abstract-art-40726714/)
-
-- Fieldwork Studio. [Ivan Babydov on Pexels](https://www.pexels.com/photo/desk-in-an-office-7789618/)
-- Gridline Offices. [Possessed Photography on Unsplash](https://unsplash.com/photos/blue-and-white-glass-building-UNZkwMkf6AM)
+The root layout wraps route content in a React ViewTransition. Use Next.js Link for internal navigation. Only pathname changes share the route transition. The footer and background sit outside the animated route content. A small Bayer pixel grid covers the outgoing page and reveals the incoming page across the full route area. Reduced motion skips the animation. The shared motion tokens stay in `src/app/globals.css`.
 
 ## Local development
 
-Run `npm run dev` for the Webpack development server. Tailwind is configured through PostCSS so development and production use the same CSS pipeline.
+Run `npm run dev` to start Next.js with Turbopack on port 3000. Tailwind uses the same PostCSS configuration in development and production.
 
-If Next.js reports Windows access denied for a file under `.next/dev`, stop the development server before renaming that generated directory and restarting. Next.js recreates it on startup. The panic log in the Windows temporary directory shows the exact file write that failed.
+On a fresh checkout, run `npx next typegen` before running TypeScript on its own. Next.js generates `next-env.d.ts` and the route declarations.
+
+If a manifest rename fails on Windows, check for another development server using the same checkout. Review `.next/dev/logs/next-development.log` and, for a Turbopack panic, the `next-panic-*.log` file reported in the terminal. Keep `.next` in place while development is running. The same `EPERM` was observed in a standalone Node.js rename probe under `.next/dev/server`, so use the paths and timestamps in the logs when investigating file access.
 
 The footer globe is an on-demand adaptation of the [Aceternity Globe](https://ui.aceternity.com/components/github-globe). It loads with the footer and animates near the viewport. Dragging pauses automatic rotation, and the gold marker identifies Bhubaneswar. The country outlines come from [World GeoJSON](https://github.com/johan/world.geo.json).
 

@@ -1,36 +1,123 @@
+@property --route-level {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --route-clear {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
 ::view-transition-group(.route-change) {
   animation-duration: var(--route-duration);
   animation-timing-function: var(--route-ease);
 }
 
+::view-transition-image-pair(.route-change),
+::view-transition-old(.route-change),
+::view-transition-new(.route-change) {
+  --pixel: calc(var(--dither-cell) * 1px);
+  --tile: calc(4 * var(--pixel));
+  --route-invert: 0;
+  --route-direction: calc(1 - 2 * var(--route-invert));
+  --route-ink: black;
+  /* The same 4 × 4 Bayer order used by the button and background renderer. */
+  --threshold-0: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 0), 1))), transparent);
+  --threshold-1: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 1), 1))), transparent);
+  --threshold-2: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 2), 1))), transparent);
+  --threshold-3: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 3), 1))), transparent);
+  --threshold-4: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 4), 1))), transparent);
+  --threshold-5: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 5), 1))), transparent);
+  --threshold-6: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 6), 1))), transparent);
+  --threshold-7: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 7), 1))), transparent);
+  --threshold-8: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 8), 1))), transparent);
+  --threshold-9: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 9), 1))), transparent);
+  --threshold-10: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 10), 1))), transparent);
+  --threshold-11: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 11), 1))), transparent);
+  --threshold-12: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 12), 1))), transparent);
+  --threshold-13: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 13), 1))), transparent);
+  --threshold-14: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 14), 1))), transparent);
+  --threshold-15: color-mix(in srgb, var(--route-ink) calc(100% * (var(--route-invert) + var(--route-direction) * clamp(0, 2 * (var(--route-level) - 15), 1))), transparent);
+  --route-grid:
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-0) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-8) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-2) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-10) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-12) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-4) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-14) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-6) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-3) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-11) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-1) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-9) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-15) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-7) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-13) 25%, transparent 0),
+    conic-gradient(from 270deg at 25% 25%, var(--threshold-5) 25%, transparent 0);
+  --route-grid-position:
+    0 0, var(--pixel) 0, calc(2 * var(--pixel)) 0, calc(3 * var(--pixel)) 0,
+    0 var(--pixel), var(--pixel) var(--pixel), calc(2 * var(--pixel)) var(--pixel), calc(3 * var(--pixel)) var(--pixel),
+    0 calc(2 * var(--pixel)), var(--pixel) calc(2 * var(--pixel)), calc(2 * var(--pixel)) calc(2 * var(--pixel)), calc(3 * var(--pixel)) calc(2 * var(--pixel)),
+    0 calc(3 * var(--pixel)), var(--pixel) calc(3 * var(--pixel)), calc(2 * var(--pixel)) calc(3 * var(--pixel)), calc(3 * var(--pixel)) calc(3 * var(--pixel));
+}
+
 ::view-transition-image-pair(.route-change) {
+  --route-ink: var(--night-background);
   isolation: isolate;
-  transform-origin: center min(50%, 50svh);
-  animation: route-zoom var(--route-duration) var(--route-ease) both;
+  background-image: var(--route-grid);
+  background-position: var(--route-grid-position);
+  background-size: var(--tile) var(--tile);
+  animation: route-cover var(--route-duration) var(--route-ease) both;
+}
+
+@supports (background-image: -webkit-cross-fade(linear-gradient(black, black), linear-gradient(transparent, transparent), 50%)) {
+  ::view-transition-image-pair(.route-change) {
+    --route-ink: color-mix(in srgb, var(--night-background) 30%, transparent);
+    --route-tint: color-mix(in srgb, transparent var(--route-clear), var(--night-still-tint));
+    background-image: var(--route-grid),
+      linear-gradient(var(--route-tint), var(--route-tint)),
+      -webkit-cross-fade(var(--night-still), linear-gradient(transparent, transparent), var(--route-clear));
+    background-position: var(--route-grid-position), center, center;
+    background-size: var(--tile) var(--tile), var(--tile) var(--tile), var(--tile) var(--tile), var(--tile) var(--tile), var(--tile) var(--tile), var(--tile) var(--tile), var(--tile) var(--tile), var(--tile) var(--tile), var(--tile) var(--tile), var(--tile) var(--tile), var(--tile) var(--tile), var(--tile) var(--tile), var(--tile) var(--tile), var(--tile) var(--tile), var(--tile) var(--tile), var(--tile) var(--tile),
+      100% 100%, 100% 100%;
+    image-rendering: pixelated;
+  }
 }
 
 ::view-transition-old(.route-change),
 ::view-transition-new(.route-change) {
+  --route-invert: 1;
   mix-blend-mode: normal;
-  overflow: clip;
-}
-
-::view-transition-new(.route-change) {
-  animation: route-swap var(--route-duration) linear both;
+  mask-image: var(--route-grid);
+  mask-position: var(--route-grid-position);
+  mask-size: var(--tile) var(--tile);
+  mask-repeat: repeat;
 }
 
 ::view-transition-old(.route-change) {
-  animation: none;
+  animation: route-hide-old var(--route-duration) var(--route-ease) both;
 }
 
-@keyframes route-zoom {
-  from, to { transform: scale(1); }
-  50% { transform: scale(.94); }
+::view-transition-new(.route-change) {
+  animation: route-show-new var(--route-duration) var(--route-ease) both;
 }
 
-@keyframes route-swap {
-  0%, 39% { opacity: 0; }
-  61%, 100% { opacity: 1; }
+@keyframes route-cover {
+  0%, to { --route-level: 0; --route-clear: 100%; }
+  48%, 52% { --route-level: 16; --route-clear: 0%; }
+}
+
+@keyframes route-hide-old {
+  from { --route-level: 0; }
+  48%, to { --route-level: 16; }
+}
+
+@keyframes route-show-new {
+  0%, 52% { --route-level: 16; }
+  to { --route-level: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -38,4 +125,7 @@
   ::view-transition-image-pair(.route-change),
   ::view-transition-old(.route-change),
   ::view-transition-new(.route-change) { animation: none; }
+  ::view-transition-image-pair(.route-change) { background-image: none; }
+  ::view-transition-old(.route-change) { display: none; }
+  ::view-transition-new(.route-change) { mask-image: none; }
 }

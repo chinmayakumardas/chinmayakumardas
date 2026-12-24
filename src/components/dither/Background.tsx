@@ -6,8 +6,8 @@ import type { DitherEffect } from "./shader";
 import { createRenderer } from "./renderer";
 import styles from "./dither.module.css";
 
-const paletteNames = ["morning", "noon", "afternoon", "dusk", "night"] as const;
-export type DitherPalette = (typeof paletteNames)[number];
+const paletteNames = ["morning", "night"] as const;
+type DitherPalette = (typeof paletteNames)[number];
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const blend = (from: number, to: number, amount: number) => from + (to - from) * amount;
 
@@ -22,7 +22,7 @@ function paletteValues(styles: CSSStyleDeclaration) {
 export type DitherOptions = {
   palette?: DitherPalette;
   cursor?: boolean;
-  scroll?: boolean | "daylight" | "footer-night";
+  scroll?: boolean | "footer-night";
   onReady?: () => void;
   revealOnView?: boolean;
 };
@@ -41,12 +41,9 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
     const styles = getComputedStyle(canvas);
     const values = (property: string) => styles.getPropertyValue(property).trim().split(/\s+/).map(Number);
     const read = (property: string) => Number(styles.getPropertyValue(property));
-    const palettes = paletteValues(styles);
-    const gradients = values("--sky-gradient-strengths");
-    const stops = values("--sky-stops");
-    const start = stops[paletteNames.indexOf(startingPalette)];
-    const day = Math.max(start, stops[1]);
-    const night = stops[stops.length - 1];
+    const [morning, night] = paletteValues(styles);
+    const [morningGradient, nightGradient] = values("--sky-gradient-strengths");
+    const start = startingPalette === "night" ? 1 : 0;
     const footer = scroll === "footer-night" ? document.querySelector("[data-dither-night]") : null;
     const palette = new Float32Array(12);
     const cellSize = read("--dither-cell");
@@ -76,12 +73,12 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
       const root = document.documentElement;
       const distance = root.scrollHeight - root.clientHeight;
       const pageProgress = scroll && distance > 0 ? clamp(root.scrollTop / distance) : 0;
-      targetProgress = blend(start, scroll === true ? night : day, pageProgress);
-      if (footer) {
+      targetProgress = scroll === true ? blend(start, 1, pageProgress) : start;
+      if (footer?.getClientRects().length) {
         const screen = root.clientHeight;
         const footerTop = footer.getBoundingClientRect().top;
-        const dusk = clamp((1.25 * screen - footerTop) / (0.5 * screen));
-        targetProgress = blend(targetProgress, night, dusk * dusk * (3 - 2 * dusk));
+        const footerProgress = clamp((0.82 * screen - footerTop) / (0.24 * screen));
+        targetProgress = blend(start, 1, footerProgress);
       }
       targetTravel = scroll ? Math.max(0, root.scrollTop) / height : 0;
     }
@@ -90,13 +87,10 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
       if (!renderer || !canvas) return;
       const still = reduce.matches;
       const paletteProgress = still ? start : progress;
-      let index = 0;
-      while (index < stops.length - 2 && paletteProgress > stops[index + 1]) index++;
-      const ratio = clamp((paletteProgress - stops[index]) / (stops[index + 1] - stops[index]));
-      const eased = ratio * ratio * (3 - 2 * ratio);
-      for (let i = 0; i < palette.length; i++) palette[i] = blend(palettes[index][i], palettes[index + 1][i], eased);
+      const eased = paletteProgress * paletteProgress * (3 - 2 * paletteProgress);
+      for (let i = 0; i < palette.length; i++) palette[i] = blend(morning[i], night[i], eased);
       renderer.draw(
-        x, y, still ? 0 : light, still ? 0 : travel, blend(gradients[index], gradients[index + 1], eased),
+        x, y, still ? 0 : light, still ? 0 : travel, blend(morningGradient, nightGradient, eased),
         still ? 0 : time / 1000, still ? 1 : clamp(revealTime / revealDuration), palette,
       );
       if (!canvas.hasAttribute("data-ready")) {
@@ -170,6 +164,10 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
+    if (footer) {
+      observer.observe(footer);
+      observer.observe(document.documentElement);
+    }
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", restored);
     if (scroll) window.addEventListener("scroll", readScroll, { passive: true });

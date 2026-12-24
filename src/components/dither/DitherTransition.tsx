@@ -1,16 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import type { DitherOptions } from "./Background";
-import { OrderedDither } from "./OrderedDither";
-import { PixelRevealDither } from "./PixelRevealDither";
+import { DitherBackground, type DitherOptions } from "./Background";
 import type { DitherEffect } from "./shader";
 import styles from "./dither.module.css";
-
-const backgrounds = {
-  ordered: OrderedDither,
-  "pixel-reveal": PixelRevealDither,
-};
 
 function Layer({ effect, incoming, complete, revealOnView, ...options }: Selection & {
   incoming: boolean;
@@ -28,8 +21,6 @@ function Layer({ effect, incoming, complete, revealOnView, ...options }: Selecti
     return () => window.clearTimeout(timeout);
   }, [complete, incoming, ready]);
 
-  const Effect = backgrounds[effect];
-
   return (
     <div
       className={[styles.layer, incoming && styles.incoming].filter(Boolean).join(" ")}
@@ -38,7 +29,7 @@ function Layer({ effect, incoming, complete, revealOnView, ...options }: Selecti
         if (incoming && event.target === event.currentTarget && event.propertyName === "opacity") complete();
       }}
     >
-      <Effect {...options} revealOnView={revealOnView} onReady={() => setReady(true)} />
+      <DitherBackground {...options} effect={effect} revealOnView={revealOnView} onReady={() => setReady(true)} />
     </div>
   );
 }

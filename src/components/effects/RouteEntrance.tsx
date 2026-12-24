@@ -9,7 +9,7 @@ export function RouteEntrance({ children }: { children: ReactNode }) {
 
   return (
     <ViewTransition key={pathname} name="route-content" default="none" share="route-change">
-      <div>{children}</div>
+      <div className="min-h-svh">{children}</div>
     </ViewTransition>
   );
 }

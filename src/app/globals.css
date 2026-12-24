@@ -3,12 +3,14 @@
 :root {
   color-scheme: light;
   --sky-morning: #93a8e0 #bdcbef var(--background) var(--primary-foreground);
+  /* Reserved palettes. The active dither blends morning and night. */
   --sky-noon: #4f70d0 #86a0e4 #b9c9f0 #f4f5f8;
   --sky-afternoon: #5868b4 #98a3d6 #e2d2c4 #f8eadb;
   --sky-dusk: #1d2150 #5a4886 #c47a76 #f3b98c;
-  --sky-night: #080a10 var(--night-background) #1b2643 #303e6b;
-  --night-background: #0e1321;
-  --night-panel: rgb(20 26 44 / 88%);
+  --sky-night: #05070e var(--night-background) #131b32 #222f53;
+  --night-background: #0a0e1a;
+  --night-panel: rgb(13 18 32 / 92%);
+  --night-still-tint: rgb(5 8 17 / 32%);
   --night-ink: #f2f3f8;
   --night-muted: #b7bfd5;
   --night-border: rgb(183 191 213 / 27%);
@@ -17,8 +19,7 @@
   --night-action-ink: #141a2c;
   --morning-still: url("/images/dither/morning.png");
   --night-still: url("/images/dither/night.png");
-  --sky-stops: 0 .30 .56 .76 .90;
-  --sky-gradient-strengths: .55 .75 1 1.6 .4;
+  --sky-gradient-strengths: .55 .4;
   --dither-cell: 3;
   --pointer-response-ms: 115;
   --scroll-response-ms: 85;
@@ -62,8 +63,8 @@
   --border-width: 1px;
   --motion-fast: 160ms;
   --motion-ease: cubic-bezier(.2,.75,.25,1);
-  --route-duration: 900ms;
-  --route-ease: cubic-bezier(.45, 0, .55, 1);
+  --route-duration: 1600ms;
+  --route-ease: cubic-bezier(.45, 0, .35, 1);
 }
 
 @media (orientation: portrait) {
@@ -115,15 +116,19 @@
   --text-display: var(--display-size);
   --text-display--line-height: 1.08;
   --text-display--letter-spacing: -0.045em;
-  --text-display--font-weight: 400;
+  --text-display--font-weight: 600;
+  --text-display-support: clamp(1rem, 2.2vw, 1.625rem);
+  --text-display-support--line-height: 1.4;
+  --text-display-support--letter-spacing: -0.015em;
+  --text-display-support--font-weight: 500;
   --text-editorial-title: clamp(2.1rem, 4.2vw, 3.75rem);
   --text-editorial-title--line-height: 1.05;
   --text-editorial-title--letter-spacing: -0.04em;
-  --text-editorial-title--font-weight: 400;
+  --text-editorial-title--font-weight: 600;
   --text-editorial-heading: clamp(1.6rem, 2.6vw, 2.25rem);
   --text-editorial-heading--line-height: 1.12;
   --text-editorial-heading--letter-spacing: -0.03em;
-  --text-editorial-heading--font-weight: 400;
+  --text-editorial-heading--font-weight: 600;
   --text-editorial-numeral: clamp(2rem, 3.4vw, 3rem);
   --text-editorial-numeral--line-height: 1.05;
   --text-editorial-numeral--letter-spacing: -0.04em;
@@ -131,7 +136,7 @@
   --text-editorial-subheading: clamp(1.0625rem, 1rem + .25vw, 1.125rem);
   --text-editorial-subheading--line-height: 1.35;
   --text-editorial-subheading--letter-spacing: -0.015em;
-  --text-editorial-subheading--font-weight: 500;
+  --text-editorial-subheading--font-weight: 600;
   --text-editorial-lede: clamp(1.0625rem, 1rem + .4vw, 1.1875rem);
   --text-editorial-lede--line-height: 1.55;
   --text-editorial-lede--letter-spacing: -0.01em;
@@ -140,10 +145,10 @@
   --text-action: clamp(.875rem, .84rem + .18vw, 1rem);
   --text-action--line-height: 1.4;
   --text-action--font-weight: 500;
-  --text-footer-title: clamp(2.75rem, 5.1vw, 5rem);
+  --text-footer-title: clamp(2.5rem, 4.5vw, 4.5rem);
   --text-footer-title--line-height: 1.06;
   --text-footer-title--letter-spacing: -.045em;
-  --text-footer-title--font-weight: 400;
+  --text-footer-title--font-weight: 500;
   --text-editorial-small: 0.875rem;
   --text-editorial-small--line-height: 1.5;
   --text-editorial-caption: 0.8125rem;
@@ -196,13 +201,23 @@
   color: var(--sky-ink);
 }
 
+@utility form-control {
+  @apply min-h-control w-full min-w-0 rounded-md border border-input bg-background/70 px-3 py-2 text-editorial-body text-foreground shadow-xs;
+  @apply outline-none hover:bg-background focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40;
+  @apply aria-invalid:border-destructive aria-invalid:ring-destructive/20 disabled:cursor-not-allowed disabled:opacity-50;
+  @apply motion-safe:transition-[background-color,border-color,box-shadow] motion-safe:duration-(--motion-fast);
+}
+
 /* The footer keeps its night palette before WebGL and with reduced motion. */
+body:has([data-not-found]) [data-dither-night] { display: none; }
+
 .footer-sky-fallback {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--night-still) center / 100% 100%, var(--night-background);
+  background: linear-gradient(var(--night-still-tint), var(--night-still-tint)),
+    var(--night-still) center / 100% 100%, var(--night-background);
   image-rendering: pixelated;
 }
 
@@ -226,4 +241,19 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   html:not(.lenis) { scroll-behavior: smooth; }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-reveal {
+      animation: scroll-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+
+    @keyframes scroll-reveal {
+      from { opacity: .7; transform: translateY(.75rem); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
 }

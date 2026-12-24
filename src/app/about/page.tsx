@@ -1,9 +1,12 @@
-import { PageSurface } from "@/components/layout/PageSurface";
 import type { Metadata } from "next";
-import { ArrowLeft } from "lucide-react";
+import Image from "next/image";
+import { RiArrowRightUpLine } from "react-icons/ri";
 import Link from "next/link";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Button } from "@/components/ui/button";
+import { about } from "@/content/about";
+import { site } from "@/content/site";
+import { work } from "@/content/work";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -11,18 +14,46 @@ export default function AboutPage() {
   return (
     <>
       <SiteHeader />
-      <PageSurface>
-        <article className="max-w-prose prose-flow">
-          <h1 className="text-editorial-title text-balance">About me</h1>
-          <p className="max-w-prose text-editorial-lede text-muted-foreground">
-            I’m Chinmaya Kumar, a frontend developer based in Bhubaneswar. I’m interested in how typography,
-            motion, and responsive layouts can make an interface easier to use.
-          </p>
-          <Button asChild effect="dither" variant="outline" className="mt-6 rounded-full">
-            <Link href="/"><ArrowLeft aria-hidden="true" className="action-icon" /> Back to home</Link>
-          </Button>
-        </article>
-      </PageSurface>
+      <main className="page-shell grid gap-section py-section">
+        <section aria-labelledby="about-title" className="grid items-start gap-content-gap md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+          <h1 id="about-title" className="text-editorial-title text-sky-ink">About me</h1>
+          <div className="max-w-prose prose-flow text-sky-muted">
+            <p className="text-editorial-lede">I’m {site.name}, a frontend developer based in {site.location.name}.</p>
+            <p>{about.focus}</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="gallery-title" className="grid gap-content-gap">
+          <h2 id="gallery-title" className="text-editorial-heading text-sky-ink">Project gallery</h2>
+          <div className="grid gap-content-gap sm:grid-cols-2 lg:grid-cols-3">
+            {work.slice(0, 3).map(({ id, image, title }) => (
+              <figure key={id} className="scroll-reveal grid min-w-0 gap-2">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-background">
+                  <Image src={image} alt="" fill sizes="(min-width: 78rem) 24rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw" className="object-cover" />
+                </div>
+                <figcaption className="text-editorial-small text-sky-muted">{title}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="project-details-title" className="grid items-start gap-content-gap md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+          <div className="grid justify-items-start gap-4">
+            <h2 id="project-details-title" className="text-editorial-heading text-sky-ink">What to share about your project</h2>
+            <Button asChild effect="dither" variant="outline" className="rounded-full">
+              <Link href="/contact">Get in touch <RiArrowRightUpLine aria-hidden="true" className="action-icon" /></Link>
+            </Button>
+          </div>
+          <dl className="divide-y divide-dashed divide-sky-ink/25 border-y border-dashed border-sky-ink/25">
+            {about.projectDetails.map(({ label, description }) => (
+              <div key={label} className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr]">
+                <dt className="text-editorial-subheading text-sky-ink">{label}</dt>
+                <dd className="text-editorial-body text-sky-muted">{description}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </main>
     </>
   );
 }

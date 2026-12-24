@@ -31,7 +31,8 @@ export function ButtonDither() {
       const { width, height } = canvas;
       context.clearRect(0, 0, width, height);
       const edgeWidth = Math.max(4, Math.round(width * 0.2));
-      const edge = progress * (width + edgeWidth);
+      const eased = progress * progress * (3 - 2 * progress);
+      const edge = eased * (width + edgeWidth);
       const labelEdge = Math.max(0, Math.min(width, edge - edgeWidth / 2));
       button.style.setProperty("--action-sweep-edge", width ? `${(labelEdge / width) * 100}%` : "0%");
       if (progress === 0) return;

@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import { ExternalLink } from "@/components/ui/ExternalLink";
-import { ArrowUpRight } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { Button } from "@/components/ui/button";
-import { site } from "@/content/site";
+import { ContactForm } from "@/features/contact/ContactForm";
 
 export const metadata: Metadata = { title: "Contact" };
 
@@ -11,18 +8,15 @@ export default function ContactPage() {
   return (
     <>
       <SiteHeader />
-      <main className="page-shell grid gap-section-gap py-section">
-        <section aria-labelledby="contact-title" className="surface-sky w-full max-w-2xl rounded-panel p-panel-inset">
-          <h1 id="contact-title" className="text-editorial-title">Get in touch</h1>
-          <p className="mt-4 max-w-prose text-editorial-body text-muted-foreground">
-            Email me about frontend roles or freelance website projects.
-          </p>
-          <Button asChild effect="dither" variant="outline" className="mt-6 h-auto min-h-control max-w-full rounded-full py-2 whitespace-normal">
-            <ExternalLink href={`mailto:${site.email}`}>
-              <span className="wrap-anywhere">{site.email}</span>
-              <ArrowUpRight aria-hidden="true" className="action-icon" />
-            </ExternalLink>
-          </Button>
+      <main className="page-shell py-section">
+        <section aria-labelledby="contact-title" className="grid w-full items-start gap-section-gap md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+          <div className="grid content-start justify-items-start gap-content-gap md:py-panel-inset">
+            <h1 id="contact-title" className="text-editorial-title text-balance">Let’s talk about your project.</h1>
+            <p className="max-w-[34ch] text-pretty text-editorial-lede text-sky-muted">
+              Tell me what you’re building or the role you’re hiring for. I’ll reply by email.
+            </p>
+          </div>
+          <ContactForm />
         </section>
       </main>
     </>

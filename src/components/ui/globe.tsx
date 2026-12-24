@@ -7,61 +7,130 @@ import ThreeGlobe from "three-globe";
 import countries from "@/data/globe.json";
 import { site } from "@/content/site";
 
-// Adapted from the Aceternity Globe registry component.
+const routes = [
+  { order: 1, startLat: -19.885592, startLng: -43.951191, endLat: -22.9068, endLng: -43.1729, altitude: 0.1, color: "#06b6d4" },
+  { order: 1, startLat: 28.6139, startLng: 77.209, endLat: 3.139, endLng: 101.6869, altitude: 0.2, color: "#3b82f6" },
+  { order: 1, startLat: -19.885592, startLng: -43.951191, endLat: -1.303396, endLng: 36.852443, altitude: 0.5, color: "#6366f1" },
+  { order: 2, startLat: 1.3521, startLng: 103.8198, endLat: 35.6762, endLng: 139.6503, altitude: 0.2, color: "#06b6d4" },
+  { order: 2, startLat: 51.5072, startLng: -0.1276, endLat: 3.139, endLng: 101.6869, altitude: 0.3, color: "#3b82f6" },
+  { order: 2, startLat: -15.785493, startLng: -47.909029, endLat: 36.162809, endLng: -115.119411, altitude: 0.3, color: "#6366f1" },
+  { order: 3, startLat: -33.8688, startLng: 151.2093, endLat: 22.3193, endLng: 114.1694, altitude: 0.3, color: "#06b6d4" },
+  { order: 3, startLat: 21.3099, startLng: -157.8581, endLat: 40.7128, endLng: -74.006, altitude: 0.3, color: "#3b82f6" },
+  { order: 3, startLat: -6.2088, startLng: 106.8456, endLat: 51.5072, endLng: -0.1276, altitude: 0.3, color: "#6366f1" },
+  { order: 4, startLat: 11.986597, startLng: 8.571831, endLat: -15.595412, endLng: -56.05918, altitude: 0.5, color: "#06b6d4" },
+  { order: 4, startLat: -34.6037, startLng: -58.3816, endLat: 22.3193, endLng: 114.1694, altitude: 0.7, color: "#3b82f6" },
+  { order: 4, startLat: 51.5072, startLng: -0.1276, endLat: 48.8566, endLng: -2.3522, altitude: 0.1, color: "#6366f1" },
+  { order: 5, startLat: 14.5995, startLng: 120.9842, endLat: 51.5072, endLng: -0.1276, altitude: 0.3, color: "#06b6d4" },
+  { order: 5, startLat: 1.3521, startLng: 103.8198, endLat: -33.8688, endLng: 151.2093, altitude: 0.2, color: "#3b82f6" },
+  { order: 5, startLat: 34.0522, startLng: -118.2437, endLat: 48.8566, endLng: -2.3522, altitude: 0.2, color: "#6366f1" },
+  { order: 6, startLat: -15.432563, startLng: 28.315853, endLat: 1.094136, endLng: -63.34546, altitude: 0.7, color: "#06b6d4" },
+  { order: 6, startLat: 37.5665, startLng: 126.978, endLat: 35.6762, endLng: 139.6503, altitude: 0.1, color: "#3b82f6" },
+  { order: 6, startLat: 22.3193, startLng: 114.1694, endLat: 51.5072, endLng: -0.1276, altitude: 0.3, color: "#6366f1" },
+  { order: 7, startLat: -19.885592, startLng: -43.951191, endLat: -15.595412, endLng: -56.05918, altitude: 0.1, color: "#06b6d4" },
+  { order: 7, startLat: 48.8566, startLng: -2.3522, endLat: 52.52, endLng: 13.405, altitude: 0.1, color: "#3b82f6" },
+  { order: 7, startLat: 52.52, startLng: 13.405, endLat: 34.0522, endLng: -118.2437, altitude: 0.2, color: "#6366f1" },
+  { order: 8, startLat: -8.833221, startLng: 13.264837, endLat: -33.936138, endLng: 18.436529, altitude: 0.2, color: "#06b6d4" },
+  { order: 8, startLat: 49.2827, startLng: -123.1207, endLat: 52.3676, endLng: 4.9041, altitude: 0.2, color: "#3b82f6" },
+  { order: 8, startLat: 1.3521, startLng: 103.8198, endLat: 40.7128, endLng: -74.006, altitude: 0.5, color: "#6366f1" },
+  { order: 9, startLat: 51.5072, startLng: -0.1276, endLat: 34.0522, endLng: -118.2437, altitude: 0.2, color: "#06b6d4" },
+  { order: 9, startLat: 22.3193, startLng: 114.1694, endLat: -22.9068, endLng: -43.1729, altitude: 0.7, color: "#3b82f6" },
+  { order: 9, startLat: 1.3521, startLng: 103.8198, endLat: -34.6037, endLng: -58.3816, altitude: 0.5, color: "#6366f1" },
+  { order: 10, startLat: -22.9068, startLng: -43.1729, endLat: 28.6139, endLng: 77.209, altitude: 0.7, color: "#06b6d4" },
+  { order: 10, startLat: 34.0522, startLng: -118.2437, endLat: 31.2304, endLng: 121.4737, altitude: 0.3, color: "#3b82f6" },
+  { order: 10, startLat: -6.2088, startLng: 106.8456, endLat: 52.3676, endLng: 4.9041, altitude: 0.3, color: "#6366f1" },
+  { order: 11, startLat: 41.9028, startLng: 12.4964, endLat: 34.0522, endLng: -118.2437, altitude: 0.2, color: "#06b6d4" },
+  { order: 11, startLat: -6.2088, startLng: 106.8456, endLat: 31.2304, endLng: 121.4737, altitude: 0.2, color: "#3b82f6" },
+  { order: 11, startLat: 22.3193, startLng: 114.1694, endLat: 1.3521, endLng: 103.8198, altitude: 0.2, color: "#6366f1" },
+  { order: 12, startLat: 34.0522, startLng: -118.2437, endLat: 37.7749, endLng: -122.4194, altitude: 0.1, color: "#06b6d4" },
+  { order: 12, startLat: 35.6762, startLng: 139.6503, endLat: 22.3193, endLng: 114.1694, altitude: 0.2, color: "#3b82f6" },
+  { order: 12, startLat: 22.3193, startLng: 114.1694, endLat: 34.0522, endLng: -118.2437, altitude: 0.3, color: "#6366f1" },
+  { order: 13, startLat: 52.52, startLng: 13.405, endLat: 22.3193, endLng: 114.1694, altitude: 0.3, color: "#06b6d4" },
+  { order: 13, startLat: 11.986597, startLng: 8.571831, endLat: 35.6762, endLng: 139.6503, altitude: 0.3, color: "#3b82f6" },
+  { order: 13, startLat: -22.9068, startLng: -43.1729, endLat: -34.6037, endLng: -58.3816, altitude: 0.1, color: "#6366f1" },
+  { order: 14, startLat: -33.936138, startLng: 18.436529, endLat: 21.395643, endLng: 39.883798, altitude: 0.3, color: "#06b6d4" },
+];
+
+const routePoints = Array.from(new Map(routes.flatMap((route) => [
+  { lat: route.startLat, lng: route.startLng, color: route.color },
+  { lat: route.endLat, lng: route.endLng, color: route.color },
+]).map((point) => [`${point.lat},${point.lng}`, point])).values());
+const ringPoints = routePoints.filter((_, index) => index % 7 === 0);
+
+// Rendering settings from the Aceternity GitHub Globe demo.
 function GlobeScene({ active, onReady }: { active: boolean; onReady: () => void }) {
   const group = useRef<Group>(null);
+  const globe = useRef<ThreeGlobe | null>(null);
   const invalidate = useThree((state) => state.invalidate);
   const motion = useRef(false);
-
-
   useFrame((_, delta) => {
     if (!active || !motion.current || !group.current) return;
-    group.current.rotation.y = (group.current.rotation.y + Math.min(delta, 0.05) * 0.16) % (2 * Math.PI);
+    group.current.rotation.y = (group.current.rotation.y + Math.min(delta, 0.05) * 0.10) % (2 * Math.PI);
     invalidate();
   });
 
   useEffect(() => {
-    const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    function sync() {
-      motion.current = !preference.matches;
-      invalidate();
-    }
-    sync();
-    preference.addEventListener("change", sync);
-    return () => preference.removeEventListener("change", sync);
-  }, [invalidate]);
-
-  useEffect(() => { if (active) invalidate(); }, [active, invalidate]);
-
-  useEffect(() => {
     const parent = group.current;
     if (!parent) return;
-    const material = new MeshPhongMaterial({ color: "#182447" });
+    const material = new MeshPhongMaterial({ color: "#062056", emissive: "#062056", emissiveIntensity: 0.1, shininess: 0.9 });
     const scene = new ThreeGlobe({ animateIn: false })
       .globeMaterial(material)
       .onGlobeReady(() => { onReady(); invalidate(); })
       .hexPolygonsData(countries.features)
       .hexPolygonResolution(3)
       .hexPolygonsTransitionDuration(0)
-      .hexPolygonMargin(0.6)
-      .hexPolygonColor(() => "#738bd5")
+      .hexPolygonMargin(0.7)
+      .hexPolygonColor(() => "rgba(255,255,255,0.7)")
       .showAtmosphere(true)
-      .atmosphereColor("#536abe")
-      .atmosphereAltitude(0.12)
-      .pointsData([site.location])
-      .pointColor(() => "#ffd78a")
-      .pointAltitude(0.02)
+      .atmosphereColor("#ffffff")
+      .atmosphereAltitude(0.1)
+      .arcsData(routes)
+      .arcColor("color")
+      .arcAltitude("altitude")
+      .arcStroke(0.3)
+      .arcsTransitionDuration(0)
+      .pointsData([...routePoints, { ...site.location, color: "#06b6d4" }])
+      .pointColor("color")
+      .pointsMerge(true)
+      .pointAltitude(0)
       .pointsTransitionDuration(0)
-      .pointRadius(1.65);
-    scene.rotation.set(0.30, -1.49, 0);
+      .pointRadius(2)
+      .ringColor("color")
+      .ringMaxRadius(3)
+      .ringPropagationSpeed(3)
+      .ringRepeatPeriod(900);
+    scene.rotation.set(0.18, -1.89, 0);
+    globe.current = scene;
     parent.add(scene);
     invalidate();
     return () => {
+      globe.current = null;
       scene._destructor();
       parent.remove(scene);
       material.dispose();
     };
   }, [invalidate, onReady]);
+
+  useEffect(() => {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    function sync() {
+      const scene = globe.current;
+      if (!scene) return;
+      const reduced = preference.matches;
+      motion.current = active && !reduced;
+      scene
+        .arcDashLength(reduced ? 1 : 0.9)
+        .arcDashGap(reduced ? 0 : 15)
+        .arcDashInitialGap(reduced ? 0 : "order")
+        .arcDashAnimateTime(reduced ? 0 : 1000)
+        .ringsData(reduced ? [] : ringPoints);
+      if (motion.current) scene.resumeAnimation();
+      else scene.pauseAnimation();
+      invalidate();
+    }
+    sync();
+    preference.addEventListener("change", sync);
+    return () => preference.removeEventListener("change", sync);
+  }, [active, invalidate]);
 
   return <group ref={group} />;
 }
@@ -108,14 +177,17 @@ export function Globe({ active, onReady }: { active: boolean; onReady: () => voi
       }}
     >
       <Canvas
-        className="pointer-events-none"
-        camera={{ position: [0, 0, 315], fov: 48, near: 1, far: 1000 }}
-        dpr={1}
+        className="pointer-events-none [mask-image:linear-gradient(to_bottom,black_64%,transparent_96%)]"
+        camera={{ position: [0, 0, 300], fov: 50, near: 1, far: 1800 }}
+        dpr={[1, 1.75]}
         frameloop="demand"
-        gl={{ powerPreference: "low-power", antialias: false }}
+        gl={{ powerPreference: "low-power", antialias: true }}
         fallback={null}
       >
-        <ambientLight intensity={1.6} />
+        <ambientLight color="#38bdf8" intensity={0.6} />
+        <directionalLight position={[-400, 100, 400]} />
+        <directionalLight position={[-200, 500, 200]} />
+        <pointLight position={[-200, 500, 200]} intensity={0.8} />
         <group rotation={rotation}>
           <GlobeScene active={active && !dragging} onReady={onReady} />
         </group>
