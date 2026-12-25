@@ -60,7 +60,9 @@
   --muted-foreground: #57564f;
   --sky-ink: var(--foreground);
   --sky-muted: var(--muted-foreground);
-  --sky-surface: rgb(218 229 250 / 96%);
+  --sky-surface: rgb(218 229 250 / 80%);
+  /* Soft mix of white and the page colour. Keep in step with cal-bg in CalBookingEmbed. */
+  --contact-surface: #e8edfb;
   --sky-surface-highlight: linear-gradient(155deg, rgb(255 255 255 / 36%), transparent 48%);
   --accent: var(--secondary);
   --accent-foreground: var(--foreground);
@@ -100,6 +102,7 @@
   --color-night-action: var(--night-action);
   --color-night-action-hover: var(--night-action-hover);
   --color-night-action-ink: var(--night-action-ink);
+  --color-contact: var(--contact-surface);
   --color-sky-ink: var(--sky-ink);
   --color-sky-muted: var(--sky-muted);
   --color-foreground: var(--foreground);

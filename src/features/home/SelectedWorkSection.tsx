@@ -4,7 +4,7 @@ import { RiArrowRightUpLine } from "react-icons/ri";
 import { Button } from "@/components/ui/button";
 import { work } from "@/content/work";
 
-export function SelectedWork() {
+export function SelectedWorkSection() {
   return (
     <section id="work" aria-labelledby="work-title" className="page-shell scroll-mt-6 pt-[clamp(1.5rem,4vw,3rem)] pb-0">
       <h2 id="work-title" className="mb-7 text-h1 text-sky-ink sm:mb-10">Selected work</h2>

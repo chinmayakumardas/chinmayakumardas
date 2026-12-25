@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 const stack = ["React", "Next.js", "TypeScript", "Tailwind", "Motion"] as const;
 
-export function Hero() {
+export function HeroSection() {
   return (
     <section
       aria-labelledby="intro"

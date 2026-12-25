@@ -33,3 +33,23 @@ export const services = [
     description: "Purposeful motion and interactive WebGL experiences, with attention to performance and reduced-motion preferences.",
   },
 ] as const;
+export const approach = [
+  {
+    number: "01",
+    label: "Problem",
+    title: "Find what’s blocking users",
+    description: "I trace where people hesitate or drop off, so we fix the right thing first.",
+  },
+  {
+    number: "02",
+    label: "Solution",
+    title: "Make the next step obvious",
+    description: "I simplify screens and flows until people can finish their task without help.",
+  },
+  {
+    number: "03",
+    label: "Result",
+    title: "Launch with confidence",
+    description: "You get a product that works on any screen, loads quickly and is easy to grow.",
+  },
+] as const;
