@@ -1,11 +1,24 @@
 import type { Metadata } from "next";
-import { ContactSection } from "@/features/contact/components/ContactSection";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { ContactForm } from "@/features/contact/ContactForm";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Tell me about your project — I'll reply with where to start.",
-};
+export const metadata: Metadata = { title: "Contact" };
 
 export default function ContactPage() {
-  return <ContactSection />;
+  return (
+    <>
+      <SiteHeader />
+      <main className="page-shell py-section">
+        <section aria-labelledby="contact-title" className="grid w-full items-start gap-layout-gap lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+          <div className="grid content-start justify-items-start gap-layout-gap md:py-panel-inset">
+            <h1 id="contact-title" className="text-h1 text-balance">Let’s talk about your project.</h1>
+            <p className="max-w-[34ch] text-pretty text-body text-sky-muted">
+              Tell me what you’re building or the role you’re hiring for. I’ll reply by email.
+            </p>
+          </div>
+          <ContactForm />
+        </section>
+      </main>
+    </>
+  );
 }

@@ -1,60 +1,111 @@
-# Design system — how to add a page
+# Design system and responsive pages
 
-Everything is built from a few shared pieces. Reuse them and new pages look native.
+This project uses Next.js 16 App Router, React 19, TypeScript, and Tailwind CSS v4. Shared design values are in `src/app/design-system.css`; global base styles and the dither fallback are in `src/app/globals.css`.
 
-## 1 · Layout
-`src/components/layout/Section.tsx`
+## Breakpoints
+
+Use Tailwind's mobile-first breakpoints. Start with a single column and add columns only when the content has enough room.
+
+| Prefix | Width | Use |
+| --- | ---: | --- |
+| none | under 640px | One-column content, compact navigation, full-width controls |
+| `sm:` | 640px | Larger spacing and small two-column groups when their items remain readable |
+| `md:` | 768px | Tablet layouts; two columns for content that fits at the lower edge of this range |
+| `lg:` | 1024px | Laptop splits, the home portrait layout, and the two-column contact panel |
+| `xl:` | 1280px | Wider layouts such as the three-column Approach section |
+
+Do not add a column just because a breakpoint has been reached. Check the width left after page gutters, card padding, and gaps. Keep text and controls readable first.
+
+## Layout tokens and utilities
+
+- `page-shell` provides a centered container, the `82rem` maximum width, and the shared page gutter.
+- `py-section` applies the shared fluid section spacing.
+- `gap-layout-gap` applies the shared fluid layout gap.
+- `p-panel-inset` applies the shared panel padding.
+- `rounded-panel` uses the shared panel radius.
+- `shadow-panel` uses the shared panel shadow.
+- `surface-sky`, `surface-panel`, and `surface-night` are reusable surface treatments.
+
+Use these utilities for page and panel layout instead of adding one-off page widths or repeated spacing values. Images should use a fluid container, an aspect ratio, and a `sizes` value that reflects their rendered width.
+
+## Typography
+
+Use the shared type scale:
+
+| Utility | Use |
+| --- | --- |
+| `text-display` | Homepage hero headline |
+| `text-h1` | Page titles and major section titles |
+| `text-h2` | Section headings |
+| `text-h3` | Card and supporting headings |
+| `text-body` | Paragraphs and default content; minimum 1rem |
+| `text-small` | Controls, metadata, and secondary copy |
+
+The heading tokens use `clamp()` with rem and viewport values. Apply a type utility to the semantic heading element rather than using the utility to choose the element's meaning.
+
+## Colors and motion
+
+Use semantic Tailwind colors such as `text-sky-ink`, `text-sky-muted`, `bg-card`, `bg-primary`, and `border-border`. Theme values live in `:root` in `design-system.css`. Tool brand colors, availability status, WhatsApp accent, and globe colors are also stored there and referenced by components.
+
+Use the existing `--motion-fast`, `--motion-ease`, route transition, and dither timing tokens. Add `motion-safe:` for decorative transitions and retain the reduced-motion rules in `globals.css`. Keep focus indicators visible; controls use the shared ring token.
+
+## Shared components
+
+- `SiteHeader` — desktop Work/About links, Contact action, and a native keyboard-operable mobile disclosure menu with Work, About, and Contact.
+- `SiteFooter` — social links, resume link, email card, and responsive globe.
+- `Button` — shared button and link styling. Small and default controls use the shared 44px height; disabled and focus-visible states are built in.
+- `Input`, `Select`, and `Textarea` — share the `form-control` treatment, full available width, and invalid/focus states.
+- `Alert` and `Tooltip` — shared feedback and supporting interaction primitives.
+- `DitherBackground` and `ScrollProvider` — shared decorative background and wheel lifecycle. Keep them out of normal layout sizing and respect reduced motion.
+
+Reuse these components before creating a new variant. Add a new visual variant to the existing component or tokens when it serves a repeated need.
+
+## Responsive page patterns
+
+### Hero
+
+Keep the hero content-driven on mobile. Apply viewport height only at laptop widths and above:
 
 ```tsx
-<Section id="x" labelledBy="x-title" tone="grey|white|lavender|dark" fill>
-  <SectionLabel id="x-title">Label</SectionLabel>
-  …content…
-</Section>
+<section className="grid place-items-center px-page-gutter py-section text-center lg:min-h-[calc(100svh-var(--site-header-height))]">
+  {/* hero content */}
+</section>
 ```
-- A page is a stack of `Section`s inside the page gutter (`--page-x`).
-- `fill` = about one screen tall **on large screens only** (`.fill-screen` in globals.css).
-- Pass `ref` when a section needs GSAP.
 
-## 2 · Type scale (globals.css)
-| class | use |
-|---|---|
-| `type-display` | hero headline only |
-| `type-mega` | one big page / section headline |
-| `type-statement` | the sentence next to a label |
-| `type-title` | card titles |
-| `type-item` / `type-item-text` | list headings + body |
-| `type-giant` | big numerals (01, 02…) |
-| `type-label` | the small `(Label)` |
-| `text-outline` | outlined glyphs |
+### Card grid
 
-Rule: one `type-mega` per screen, never two big headlines side by side.
+Use one column by default and a two-column grid at `md` only when card text remains comfortable at 768px:
 
-## 3 · Colours
-`#ececef` grey · `white` · `--surface-services` lavender · `#141414` dark · ink `#0a0a0a`. Tones live in `Section.tsx` only.
+```tsx
+<div className="grid gap-layout-gap md:grid-cols-2">
+  {/* cards with min-w-0 and fluid images */}
+</div>
+```
 
-## 4 · Motion (`src/animations/gsap.ts` + `src/components/gsap/`)
-- Always `import { gsap, ScrollTrigger } from "@/animations/gsap"` — never from `"gsap"`.
-- Wrap animation in `gsap.context(() => {…}, ref)` inside `useIsoLayoutEffect`, `return ctx.revert()`.
-- Respect `prefersReducedMotion()`.
-- Ready-made: `SplitReveal` (rise / scrub words), `Marquee`, `DotLine`, `FlipText` (hover).
-- Marquees: max 2 on the whole site (work ticker + contact band).
-- Lenis drives scroll through GSAP's ticker (`SmoothScroll.tsx`).
+If card copy becomes cramped at tablet widths, delay the two-column layout to `lg`.
 
-## 5 · Content
-Home copy lives in `src/content/site.ts`. Each fact appears once; detail goes on its own page.
+### Portrait and content
 
-## 6 · Contact form
-`ContactForm` → `POST /api/contact` → Resend. Validation is shared in `src/lib/contact.ts`.
-Env vars (see `.env.example`): `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`.
-The default sender `onboarding@resend.dev` only delivers to the Resend account's own email —
-verify a domain in Resend and set `CONTACT_FROM_EMAIL` to send from it.
+Keep stacked imagery constrained and centered on small screens. At tablet widths, choose a ratio that gives the copy enough space. For the home About panel, the portrait stays left and uses the narrower column to preserve the existing large-screen composition.
 
-## 7 · Work page
-Projects live in `src/content/work.ts` (`works`), each tagged with one capability
-(`landing-pages`, `ui-ux-design`, `custom-software`). `/work` groups them by capability as
-plain list rows (no cards): problem → what I built → result. Add a project = add one object.
+```tsx
+<div className="grid gap-layout-gap rounded-panel p-panel-inset md:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
+  <div className="relative mx-auto aspect-[4/5] w-full max-w-xs md:mx-0 md:max-w-none">
+    {/* fill image with an accurate sizes attribute */}
+  </div>
+  <div className="min-w-0">{/* content */}</div>
+</div>
+```
 
-## New page checklist
-1. `src/app/<route>/page.tsx` (server) with `metadata`.
-2. Body in `src/features/<route>/…` built from `Section`.
-3. Add the link in `site.nav` / `Footer`.
+### Embedded UI
+
+Give embeds a fluid-width, `min-w-0` parent. Let the embed or its own frame scroll rather than clipping it with an outer `overflow-hidden`. Use a height that gives the embedded interface room to work, and enable its small-screen mode when the provider supports one.
+
+## Adding a page
+
+1. Add the route under `src/app/` and keep route-specific UI in `src/features/` when it has enough behavior or markup to merit a component.
+2. Use `SiteHeader`, `page-shell`, and `py-section` so the page follows the shared frame.
+3. Start with a single column. Add `sm:`, `md:`, `lg:`, or `xl:` only when the content works at the breakpoint's narrow edge.
+4. Use the typography and surface utilities above. Keep content in `src/content/` when it is structured or reused.
+5. Use `next/image` with an aspect ratio and an accurate `sizes` value for local or remote images.
+6. Check keyboard focus, touch targets, reduced motion, and widths from 360px through 1920px. Run lint, `npx tsc --noEmit`, and `npm run build` before release.

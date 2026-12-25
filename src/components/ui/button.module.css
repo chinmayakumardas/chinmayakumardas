@@ -1,0 +1,38 @@
+.sweep {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.labels {
+  min-inline-size: 0;
+  display: grid;
+}
+
+.label,
+.lightLabel {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(2 * var(--unit));
+}
+
+.label {
+  clip-path: inset(0 0 0 var(--action-sweep-edge, 0%));
+}
+
+.lightLabel {
+  color: var(--action-sweep-foreground);
+  clip-path: inset(0 calc(100% - var(--action-sweep-edge, 0%)) 0 0);
+  pointer-events: none;
+}

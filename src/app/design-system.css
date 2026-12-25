@@ -1,0 +1,235 @@
+:root {
+  color-scheme: light;
+
+  /* Palette and motion shared by the page, dither renderer, and controls. */
+  --sky-morning: #93a8e0 #bdcbef var(--background) var(--primary-foreground);
+  --sky-noon: #4f70d0 #86a0e4 #b9c9f0 #f4f5f8;
+  --sky-afternoon: #5868b4 #98a3d6 #e2d2c4 #f8eadb;
+  --sky-dusk: #1d2150 #5a4886 #c47a76 #f3b98c;
+  --sky-night: #05070e #0a0e1a #131b32 #222f53;
+  --night-background: #0a0e1a;
+  --night-panel: rgb(13 18 32 / 92%);
+  --night-still-tint: rgb(5 8 17 / 32%);
+  --night-ink: #f2f3f8;
+  --night-muted: #b7bfd5;
+  --night-border: rgb(183 191 213 / 27%);
+  --night-action: #c3d1ff;
+  --night-action-hover: #d9e2ff;
+  --night-action-ink: #141a2c;
+  --status-available: #059669;
+  --status-available-soft: rgb(5 150 105 / 12%);
+  --action-whatsapp: #25d366;
+  --tool-figma: #f24e1e;
+  --tool-react: #61dafb;
+  --tool-nextjs: #111827;
+  --tool-typescript: #3178c6;
+  --tool-tailwind: #06b6d4;
+  --tool-claude: #d97757;
+  --tool-codex: #10a37f;
+  --tool-github: #181717;
+  --globe-route-cyan: #06b6d4;
+  --globe-route-blue: #3b82f6;
+  --globe-route-indigo: #6366f1;
+  --globe-surface: #062056;
+  --globe-atmosphere: #ffffff;
+  --globe-land: rgb(255 255 255 / 70%);
+  --globe-light: #38bdf8;
+  --morning-still: url("/images/dither/morning.png");
+  --night-still: url("/images/dither/night.png");
+  --sky-gradient-strengths: .55 .4;
+  --dither-cell: 3;
+  --pointer-response-ms: 115;
+  --scroll-response-ms: 85;
+  --wheel-lerp: .16;
+  --reveal-duration-ms: 1650;
+  --dither-transition-ms: 380;
+  --action-sweep-in-ms: 540;
+  --action-sweep-out-ms: 400;
+  --action-sweep-fill: #171e38;
+  --action-sweep-glint: #737fa8;
+  --action-sweep-foreground: var(--primary-foreground);
+
+  /* Core site colors. */
+  --background: #e0e6f5;
+  --foreground: #141413;
+  --primary: #2e54d1;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f1f3;
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: #57564f;
+  --sky-ink: var(--foreground);
+  --sky-muted: var(--muted-foreground);
+  --sky-surface: rgb(218 229 250 / 80%);
+  /* Soft mix of white and the page colour. Keep in step with cal-bg in CalBookingEmbed. */
+  --contact-surface: #e8edfb;
+  --sky-surface-highlight: linear-gradient(155deg, rgb(255 255 255 / 36%), transparent 48%);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --card: var(--primary-foreground);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --destructive: #a2293a;
+  --border: #ccd3e8;
+  --input: var(--border);
+  --ring: var(--primary);
+
+  /* Type, layout, and interaction foundations. */
+  --typeface-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --typeface-mono: ui-monospace, monospace;
+  --unit: .25rem;
+  --site-header-height: 4.75rem;
+  --radius: .5rem;
+  --border-width: 1px;
+  --motion-fast: 160ms;
+  --motion-ease: cubic-bezier(.2,.75,.25,1);
+  --route-duration: 1600ms;
+  --route-ease: cubic-bezier(.45, 0, .35, 1);
+}
+
+@media (width >= 48rem) {
+  :root { --site-header-height: 5rem; }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-night: var(--night-background);
+  --color-night-panel: var(--night-panel);
+  --color-night-ink: var(--night-ink);
+  --color-night-muted: var(--night-muted);
+  --color-night-border: var(--night-border);
+  --color-night-action: var(--night-action);
+  --color-night-action-hover: var(--night-action-hover);
+  --color-night-action-ink: var(--night-action-ink);
+  --color-contact: var(--contact-surface);
+  --color-sky-ink: var(--sky-ink);
+  --color-sky-muted: var(--sky-muted);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-status-available: var(--status-available);
+  --color-action-whatsapp: var(--action-whatsapp);
+  --color-tool-figma: var(--tool-figma);
+  --color-tool-react: var(--tool-react);
+  --color-tool-nextjs: var(--tool-nextjs);
+  --color-tool-typescript: var(--tool-typescript);
+  --color-tool-tailwind: var(--tool-tailwind);
+  --color-tool-claude: var(--tool-claude);
+  --color-tool-codex: var(--tool-codex);
+  --color-tool-github: var(--tool-github);
+  --color-globe-route-cyan: var(--globe-route-cyan);
+  --color-globe-route-blue: var(--globe-route-blue);
+  --color-globe-route-indigo: var(--globe-route-indigo);
+  --color-globe-surface: var(--globe-surface);
+  --color-globe-atmosphere: var(--globe-atmosphere);
+  --color-globe-land: var(--globe-land);
+  --color-globe-light: var(--globe-light);
+  --font-sans: var(--typeface-sans);
+  --font-mono: var(--typeface-mono);
+  --container-display-copy: 14em;
+  --container-portfolio: 82rem;
+  --spacing-panel-inset: clamp(1.125rem, 3vw, 2.5rem);
+  --radius-panel: 1.25rem;
+
+  /* One shared scale for display, headings, body copy and supporting text. */
+  --text-display: clamp(2.75rem, calc(1.5rem + 5vw), 5.75rem);
+  --text-display--line-height: .98;
+  --text-display--letter-spacing: -.065em;
+  --text-display--font-weight: 500;
+  --text-h1: clamp(2.125rem, calc(1.5rem + 2.5vw), 3.75rem);
+  --text-h1--line-height: 1.02;
+  --text-h1--letter-spacing: -.052em;
+  --text-h1--font-weight: 500;
+  --text-h2: clamp(1.5rem, calc(1.15rem + 1.4vw), 2.25rem);
+  --text-h2--line-height: 1.12;
+  --text-h2--letter-spacing: -.04em;
+  --text-h2--font-weight: 500;
+  --text-h3: clamp(1.0625rem, calc(.95rem + .35vw), 1.25rem);
+  --text-h3--line-height: 1.35;
+  --text-h3--letter-spacing: -.02em;
+  --text-h3--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-small: .875rem;
+  --text-small--line-height: 1.5;
+
+  --spacing: var(--unit);
+  --spacing-page-gutter: clamp(1rem, 3vw, 2.25rem);
+  --spacing-section: clamp(3rem, calc(2rem + 4vw), 6rem);
+  --spacing-layout-gap: clamp(1.25rem, calc(1rem + 1.5vw), 2rem);
+  --spacing-control: 2.75rem;
+  --spacing-action-icon: 1rem;
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --shadow-panel: 0 18px 48px rgb(20 32 72 / 8%);
+}
+
+@layer base {
+  :where(h1, h2, h3, h4, h5, h6, p, small, figure, blockquote, dl, dd) { margin: 0; }
+  :where(h1) { @apply text-h1; }
+  :where(h2) { @apply text-h2; }
+  :where(h3) { @apply text-h3; }
+  :where(h4) { @apply text-body font-semibold; }
+  :where(h5) { @apply text-small font-semibold; }
+  :where(h6) { @apply text-small font-semibold; }
+  :where(p) { @apply text-body; }
+  :where(small) { @apply text-small; }
+  :where(label) { @apply text-small font-medium; }
+  :where(button, input, select, textarea) { font: inherit; letter-spacing: inherit; }
+  :where(a) { color: inherit; text-decoration: none; }
+  :where(strong, b) { font-weight: 600; }
+  :where(code, kbd, samp, pre) { font-family: var(--typeface-mono); }
+}
+
+@utility page-shell {
+  @apply mx-auto w-full max-w-portfolio px-page-gutter;
+}
+
+@utility prose-flow {
+  > * + * { margin-block-start: 1em; }
+  > :is(h2, h3, h4, h5, h6):not(:first-child) { margin-block-start: 1.75em; }
+}
+
+@utility action-icon {
+  @apply size-action-icon shrink-0;
+}
+
+@utility action-type {
+  @apply text-small font-medium;
+}
+
+@utility surface-sky {
+  background: var(--sky-surface-highlight), var(--sky-surface);
+  color: var(--sky-ink);
+}
+
+@utility surface-panel {
+  @apply rounded-panel border border-sky-ink/10 bg-card/70 shadow-panel;
+}
+
+@utility surface-night {
+  @apply rounded-panel border border-white/10 bg-night-panel/90;
+}
+
+@utility form-control {
+  @apply min-h-control w-full min-w-0 rounded-md border border-input bg-background/70 px-3 py-2 text-body text-foreground shadow-xs;
+  @apply outline-none hover:bg-background focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40;
+  @apply aria-invalid:border-destructive aria-invalid:ring-destructive/20 disabled:cursor-not-allowed disabled:opacity-50;
+  @apply motion-safe:transition-[background-color,border-color,box-shadow] motion-safe:duration-(--motion-fast);
+}

@@ -1,20 +1,21 @@
-import { Hero } from "@/features/home/sections/Hero";
-import { SelectedWork } from "@/features/home/sections/SelectedWork";
-import { Needs } from "@/features/home/sections/Needs";
-import { Approach } from "@/features/home/sections/Approach";
-import { Services } from "@/features/home/sections/Services";
-import { ContactCTA } from "@/features/home/sections/ContactCTA";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { HeroSection } from "@/features/home/HeroSection";
+import { SelectedWorkSection } from "@/features/home/SelectedWorkSection";
+import { AboutSection } from "@/features/home/AboutSection";
+import { ApproachSection } from "@/features/home/ApproachSection";
+import { ContactSection } from "@/features/home/ContactSection";
 
-/** Home follows the reference: hero → work → needs → approach → services → contact. */
-export default function HomePage() {
+export default function Home() {
   return (
     <>
-      <Hero />
-      <SelectedWork />
-      <Needs />
-      <Approach />
-      <Services />
-      <ContactCTA />
+      <SiteHeader />
+      <main>
+        <HeroSection />
+        <SelectedWorkSection />
+        <AboutSection />
+        <ApproachSection />
+        <ContactSection />
+      </main>
     </>
   );
 }
