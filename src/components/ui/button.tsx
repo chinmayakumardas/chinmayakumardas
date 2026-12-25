@@ -15,7 +15,7 @@ const buttonVariants = cva(
         iconLink: "border-transparent bg-transparent hover:bg-night/40 focus-visible:ring-night-action",
         night: "bg-night-action text-night-action-ink hover:bg-night-action-hover focus-visible:ring-night-action",
       },
-      size: { default: "h-control px-4", sm: "h-9 px-3", icon: "size-control p-0" },
+      size: { default: "h-control px-4", sm: "h-control px-3", icon: "size-control p-0" },
     },
     defaultVariants: { variant: "default", size: "default" },
   },

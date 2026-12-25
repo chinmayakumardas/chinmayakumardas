@@ -1,25 +1,23 @@
-# Responsive system for the whole website
-Stack: Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui.
-Keep the current design and large-screen look. Reuse existing code.
-No new libraries without asking.
+# Responsive implementation notes
 
-## Rules
-- Mobile first. md = tablet, lg = laptop, xl = desktop.
-- One shared Container (max width + side padding) and Section (vertical space).
-- Headings use clamp() with rem + vw. Body text is at least 1rem.
-- No fixed page or card widths. Heights follow content.
-- Full-screen height only from lg, and only for the hero.
-- Images use next/image with an aspect ratio and correct sizes.
-- Embeds fit their parent and can scroll. Wide tables scroll inside a wrapper.
-- Touch targets are about 44px. Nothing works by hover alone.
-- No horizontal page scroll from 360px to 1920px.
+Shared breakpoints, tokens, page patterns, and component guidance are documented in [design-system.md](./design-system.md). Keep this file focused on verification for this project.
 
-## Phases
-1. Audit every route and list responsive problems. Change nothing.
-2. Foundation: tokens, Container, Section.
-3. Header, mobile menu, footer.
-4. Shared blocks: hero, card grid, media, embed, forms, tables, dialogs.
-5. Pages, one at a time, including empty, loading, error and 404 states.
-6. Check keyboard use, 200% zoom, reduced motion, lint, types and build.
+## Pages and special layouts
 
-After each phase: list changed files and what you could not verify, then stop.
+- Home hero: content-driven below `lg`; viewport-height minimum from `lg`.
+- Home portrait: centered and capped while stacked; photo-left/content-right from `md`.
+- Selected work: one column below `md`, two columns from `md`.
+- Approach: stacked through `lg`; three columns from `xl`.
+- Home contact booking: full-width Cal embed with provider small-screen slot mode and a scrollable frame.
+- Contact page: copy and form stack through tablet; two columns from `lg`.
+- Footer: stacked through tablet; two columns from `lg`.
+
+## Verification checklist
+
+- Check 360px, 390px, 640px, 768px, 900px, 1024px, 1280px, and 1920px.
+- Confirm there is no horizontal page scrolling and long text wraps without clipping.
+- Check the mobile menu with keyboard and touch input.
+- Check the Selected Work grid and About portrait around the `md` breakpoint.
+- Check Cal at narrow mobile, wide mobile, and tablet widths, including its slot list and booking form.
+- Check footer columns and globe sizing around `lg`.
+- Verify visible focus, 44px controls, 200% zoom, and reduced-motion behavior.

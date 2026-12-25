@@ -31,7 +31,7 @@ body {
   isolation: isolate;
   background: var(--background);
   color: var(--foreground);
-  @apply font-sans text-editorial-body;
+  @apply font-sans text-body;
 }
 
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }

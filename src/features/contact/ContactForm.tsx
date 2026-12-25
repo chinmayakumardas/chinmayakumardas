@@ -28,8 +28,8 @@ function Field({ name, label, error, children }: {
     <div className="grid min-w-0 gap-2">
       <Label htmlFor={`contact-${name}`}>{label}</Label>
       {children}
-      {fieldHints[name] && <p id={`contact-${name}-hint`} className="text-editorial-caption text-muted-foreground">{fieldHints[name]}</p>}
-      {error && <p id={`contact-${name}-error`} className="text-editorial-small text-destructive">{error}</p>}
+      {fieldHints[name] && <p id={`contact-${name}-hint`} className="text-small text-muted-foreground">{fieldHints[name]}</p>}
+      {error && <p id={`contact-${name}-error`} className="text-small text-destructive">{error}</p>}
     </div>
   );
 }
@@ -60,7 +60,7 @@ export function ContactForm() {
   return (
     <TooltipProvider delayDuration={350}>
       <form action={action} aria-busy={pending} className="surface-sky grid gap-5 rounded-panel p-panel-inset">
-        <fieldset key={state.attempt} disabled={pending} className="grid min-w-0 items-start gap-5 sm:grid-cols-2">
+        <fieldset key={state.attempt} disabled={pending} className="grid min-w-0 items-start gap-5 lg:grid-cols-2">
           <Field name="name" label="Name" error={errors?.name}>
             <Input {...control("name")} autoComplete="name" maxLength={contactLimits.name} />
           </Field>
@@ -88,14 +88,14 @@ export function ContactForm() {
           <Field name="email" label="Email" error={errors?.email}>
             <Input {...control("email")} type="email" autoComplete="email" maxLength={contactLimits.email} />
           </Field>
-          <div className="sm:col-span-2">
+          <div className="lg:col-span-2">
             <Field name="message" label="Message" error={errors?.message}>
               <Textarea {...control("message")} rows={5} maxLength={contactLimits.message} />
             </Field>
           </div>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button type="submit" effect="dither" disabled={pending} className="justify-self-start rounded-full sm:col-span-2">
+              <Button type="submit" effect="dither" disabled={pending} className="justify-self-start rounded-full lg:col-span-2">
                 {pending ? "Sending…" : "Send message"}
                 <RiArrowRightUpLine aria-hidden="true" className="action-icon" />
               </Button>

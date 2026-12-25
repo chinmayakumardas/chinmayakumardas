@@ -9,10 +9,10 @@ export default function ContactPage() {
     <>
       <SiteHeader />
       <main className="page-shell py-section">
-        <section aria-labelledby="contact-title" className="grid w-full items-start gap-section-gap md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-          <div className="grid content-start justify-items-start gap-content-gap md:py-panel-inset">
-            <h1 id="contact-title" className="text-editorial-title text-balance">Let’s talk about your project.</h1>
-            <p className="max-w-[34ch] text-pretty text-editorial-lede text-sky-muted">
+        <section aria-labelledby="contact-title" className="grid w-full items-start gap-layout-gap lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+          <div className="grid content-start justify-items-start gap-layout-gap md:py-panel-inset">
+            <h1 id="contact-title" className="text-h1 text-balance">Let’s talk about your project.</h1>
+            <p className="max-w-[34ch] text-pretty text-body text-sky-muted">
               Tell me what you’re building or the role you’re hiring for. I’ll reply by email.
             </p>
           </div>

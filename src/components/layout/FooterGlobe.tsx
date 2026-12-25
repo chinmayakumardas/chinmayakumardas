@@ -59,9 +59,9 @@ export function FooterGlobe() {
           </div>
         )}
       </div>
-      <div className="relative mx-auto -mt-5 flex w-fit max-w-full items-center gap-3 rounded-xl border border-white/15 bg-night-panel/95 px-3.5 py-2.5 shadow-xl backdrop-blur-md sm:-mt-7 sm:px-4">
+      <div className="relative mx-auto -mt-5 flex w-fit max-w-full items-center gap-3 rounded-xl border border-night-ink/15 bg-night-panel/95 px-3.5 py-2.5 shadow-xl backdrop-blur-md sm:-mt-7 sm:px-4">
         <Image src="/images/india-flag.svg" alt="" width={24} height={16} className="shrink-0 rounded-[2px] shadow-sm" />
-        <span className="text-editorial-small text-night-muted">Bhubaneswar, India</span>
+        <span className="text-small text-night-muted">Bhubaneswar, India</span>
       </div>
     </div>
   );

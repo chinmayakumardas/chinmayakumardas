@@ -30,7 +30,7 @@ export function SiteHeader() {
         effect="dither"
         size="sm"
         variant="outline"
-        className="min-h-control rounded-full md:col-start-3"
+        className="min-h-control rounded-full md:col-start-3 md:inline-flex"
       >
         <Link href="/contact">
           Contact <RiArrowRightUpLine aria-hidden="true" className="action-icon" />
