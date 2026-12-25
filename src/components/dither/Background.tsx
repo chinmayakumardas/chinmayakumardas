@@ -6,17 +6,16 @@ import type { DitherEffect } from "./shader";
 import { createRenderer } from "./renderer";
 import styles from "./dither.module.css";
 
-const paletteNames = ["morning", "night"] as const;
-type DitherPalette = (typeof paletteNames)[number];
+type DitherPalette = "morning" | "noon" | "afternoon" | "dusk" | "night";
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const blend = (from: number, to: number, amount: number) => from + (to - from) * amount;
 
-function paletteValues(styles: CSSStyleDeclaration) {
-  return paletteNames.map((name) => styles.getPropertyValue(`--sky-${name}`).trim().split(/\s+/).flatMap((color) => {
-    const hex = color.slice(1);
+function paletteValues(styles: CSSStyleDeclaration, name: DitherPalette) {
+  return styles.getPropertyValue(`--sky-${name}`).trim().split(/\s+/).flatMap((color) => {
+    const hex = color.replace(/^#/, "");
     const rgb = Number.parseInt(hex.length === 3 ? hex.replace(/./g, "$&$&") : hex, 16);
     return [rgb >> 16, (rgb >> 8) & 255, rgb & 255].map((channel) => channel / 255);
-  }));
+  });
 }
 
 export type DitherOptions = {
@@ -41,9 +40,11 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
     const styles = getComputedStyle(canvas);
     const values = (property: string) => styles.getPropertyValue(property).trim().split(/\s+/).map(Number);
     const read = (property: string) => Number(styles.getPropertyValue(property));
-    const [morning, night] = paletteValues(styles);
+    const fromPalette = paletteValues(styles, startingPalette);
+    const toPalette = paletteValues(styles, scroll ? "night" : startingPalette);
     const [morningGradient, nightGradient] = values("--sky-gradient-strengths");
-    const start = startingPalette === "night" ? 1 : 0;
+    const fromGradient = startingPalette === "morning" || startingPalette === "noon" ? morningGradient : nightGradient;
+    const toGradient = scroll ? nightGradient : fromGradient;
     const footer = scroll === "footer-night" ? document.querySelector("[data-dither-night]") : null;
     const palette = new Float32Array(12);
     const cellSize = read("--dither-cell");
@@ -58,8 +59,8 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
     let revealStarted = !revealOnView || effect !== "pixel-reveal";
     let width = 1;
     let height = 1;
-    let targetProgress = start;
-    let progress = start;
+    let targetProgress = 0;
+    let progress = 0;
     let targetTravel = 0;
     let travel = 0;
     let targetLight = 0;
@@ -73,12 +74,12 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
       const root = document.documentElement;
       const distance = root.scrollHeight - root.clientHeight;
       const pageProgress = scroll && distance > 0 ? clamp(root.scrollTop / distance) : 0;
-      targetProgress = scroll === true ? blend(start, 1, pageProgress) : start;
+      targetProgress = scroll === true ? pageProgress : 0;
       if (footer?.getClientRects().length) {
         const screen = root.clientHeight;
         const footerTop = footer.getBoundingClientRect().top;
         const footerProgress = clamp((0.82 * screen - footerTop) / (0.24 * screen));
-        targetProgress = blend(start, 1, footerProgress);
+        targetProgress = footerProgress;
       }
       targetTravel = scroll ? Math.max(0, root.scrollTop) / height : 0;
     }
@@ -86,11 +87,11 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
     function paint() {
       if (!renderer || !canvas) return;
       const still = reduce.matches;
-      const paletteProgress = still ? start : progress;
+      const paletteProgress = still ? 0 : progress;
       const eased = paletteProgress * paletteProgress * (3 - 2 * paletteProgress);
-      for (let i = 0; i < palette.length; i++) palette[i] = blend(morning[i], night[i], eased);
+      for (let i = 0; i < palette.length; i++) palette[i] = blend(fromPalette[i], toPalette[i], eased);
       renderer.draw(
-        x, y, still ? 0 : light, still ? 0 : travel, blend(morningGradient, nightGradient, eased),
+        x, y, still ? 0 : light, still ? 0 : travel, blend(fromGradient, toGradient, eased),
         still ? 0 : time / 1000, still ? 1 : clamp(revealTime / revealDuration), palette,
       );
       if (!canvas.hasAttribute("data-ready")) {

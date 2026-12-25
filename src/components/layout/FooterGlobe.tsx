@@ -1,10 +1,7 @@
 "use client";
 
-import { RiArrowRightUpLine, RiMapPin2Line } from "react-icons/ri";
 import dynamic from "next/dynamic";
-import { ExternalLink } from "@/components/ui/ExternalLink";
 import Image from "next/image";
-import { site } from "@/content/site";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 const Globe = dynamic(() => import("@/components/ui/globe").then((module) => module.Globe), { ssr: false });
@@ -51,7 +48,7 @@ export function FooterGlobe() {
   }, [showGlobe, showPreview]);
 
   return (
-    <div className="mx-auto min-w-0 w-full max-w-[30rem]">
+    <div className="mx-auto min-w-0 w-full max-w-[34rem]">
       <div ref={container} className="relative isolate aspect-square w-full" data-globe-ready={ready}>
         {!ready && <Image src="/images/globe-preview.svg" alt="" fill loading="eager" className="pointer-events-none [mask-image:linear-gradient(to_bottom,black_64%,transparent_96%)]" />}
         {hasEntered && (
@@ -62,18 +59,10 @@ export function FooterGlobe() {
           </div>
         )}
       </div>
-      <ExternalLink
-        href={`https://www.google.com/maps/search/?api=1&query=${site.location.lat}%2C${site.location.lng}`}
-        aria-label={`Open ${site.location.name} on Google Maps (opens in a new tab)`}
-        className="group relative mx-auto -mt-4 block w-fit rounded-sm"
-      >
-        <span className="flex flex-wrap items-center justify-center gap-2 text-center action-type text-night-muted group-hover:text-night-ink">
-          <RiMapPin2Line aria-hidden="true" className="action-icon" />
-          {site.location.name}
-          <Image src="/images/india-flag.svg" alt="" width={24} height={16} className="shrink-0 rounded-xs" />
-          <RiArrowRightUpLine aria-hidden="true" className="action-icon" />
-        </span>
-      </ExternalLink>
+      <div className="relative mx-auto -mt-5 flex w-fit max-w-full items-center gap-3 rounded-xl border border-white/15 bg-night-panel/95 px-3.5 py-2.5 shadow-xl backdrop-blur-md sm:-mt-7 sm:px-4">
+        <Image src="/images/india-flag.svg" alt="" width={24} height={16} className="shrink-0 rounded-[2px] shadow-sm" />
+        <span className="text-editorial-small text-night-muted">Bhubaneswar, India</span>
+      </div>
     </div>
   );
 }

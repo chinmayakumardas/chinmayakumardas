@@ -15,21 +15,27 @@ export default function AboutPage() {
     <>
       <SiteHeader />
       <main className="page-shell grid gap-section py-section">
-        <section aria-labelledby="about-title" className="grid items-start gap-content-gap md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-          <h1 id="about-title" className="text-editorial-title text-sky-ink">About me</h1>
+        <section aria-labelledby="about-title" className="grid items-start gap-content-gap md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-section-gap">
+          <header className="grid content-start gap-3">
+            <p className="text-editorial-label text-sky-muted">About</p>
+            <h1 id="about-title" className="max-w-[10ch] text-editorial-title text-sky-ink">About me</h1>
+          </header>
           <div className="max-w-prose prose-flow text-sky-muted">
-            <p className="text-editorial-lede">I’m {site.name}, a frontend developer based in {site.location.name}.</p>
+            <p className="text-editorial-lede text-sky-ink">I’m {site.name}, a frontend developer based in {site.location.name}.</p>
             <p>{about.focus}</p>
           </div>
         </section>
 
         <section aria-labelledby="gallery-title" className="grid gap-content-gap">
-          <h2 id="gallery-title" className="text-editorial-heading text-sky-ink">Project gallery</h2>
+          <header className="grid gap-2">
+            <p className="text-editorial-label text-sky-muted">Selected projects</p>
+            <h2 id="gallery-title" className="text-editorial-title text-sky-ink">Project gallery</h2>
+          </header>
           <div className="grid gap-content-gap sm:grid-cols-2 lg:grid-cols-3">
             {work.slice(0, 3).map(({ id, image, title }) => (
               <figure key={id} className="scroll-reveal grid min-w-0 gap-2">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-background">
-                  <Image src={image} alt="" fill sizes="(min-width: 78rem) 24rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw" className="object-cover" />
+                <div className="group relative aspect-[4/3] overflow-hidden rounded-lg bg-background">
+                  <Image src={image} alt="" fill sizes="(min-width: 78rem) 24rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw" className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]" />
                 </div>
                 <figcaption className="text-editorial-small text-sky-muted">{title}</figcaption>
               </figure>
@@ -37,9 +43,10 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section aria-labelledby="project-details-title" className="grid items-start gap-content-gap md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+        <section aria-labelledby="project-details-title" className="grid items-start gap-content-gap md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-section-gap">
           <div className="grid justify-items-start gap-4">
-            <h2 id="project-details-title" className="text-editorial-heading text-sky-ink">What to share about your project</h2>
+            <p className="text-editorial-label text-sky-muted">Project inquiries</p>
+            <h2 id="project-details-title" className="text-editorial-title text-sky-ink">What to share about your project</h2>
             <Button asChild effect="dither" variant="outline" className="rounded-full">
               <Link href="/contact">Get in touch <RiArrowRightUpLine aria-hidden="true" className="action-icon" /></Link>
             </Button>

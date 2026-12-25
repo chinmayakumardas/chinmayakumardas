@@ -1,10 +1,12 @@
 export const homeAbout = {
-  skills: ["UI/UX", "Design systems", "React", "TypeScript", "Motion"],
+  intro: "Design engineer and frontend developer with 2+ years of experience building scalable React and Next.js products. I bridge product engineering and thoughtful UI/UX, with freelance work for SaaS founders and growing teams.",
+  skills: ["UI/UX", "Product thinking", "Design systems", "Visual design", "Motion design"],
   experience: [
-    { area: "SaaS interfaces", work: "Product workflows and dashboards" },
-    { area: "Billing UI", work: "Frontend for billing workflows" },
-    { area: "Websites", work: "Responsive sites for small teams" },
+    { area: "Frontend & Design Engineer", work: "Full-time product role", period: "2024 – Present" },
+    { area: "Freelance Design Engineer", work: "SaaS & web products", period: "2024 – Present" },
+    { area: "UI/UX & Frontend Developer", work: "Websites & billing UI", period: "2023 – 2024" },
   ],
+  tools: ["Figma", "React", "Next.js", "TypeScript", "Tailwind", "Claude", "Codex", "GitHub"],
 } as const;
 
 export const expertise = [

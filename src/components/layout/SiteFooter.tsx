@@ -1,66 +1,61 @@
-import { RiArrowRightUpLine, RiGithubFill, RiInstagramFill, RiLinkedinBoxFill, RiTwitterXFill, RiWhatsappFill } from "react-icons/ri";
-import Link from "next/link";
+import { RiFileTextLine, RiGithubFill, RiInstagramLine, RiLinkedinBoxFill } from "react-icons/ri";
 import { ExternalLink } from "@/components/ui/ExternalLink";
-import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { site } from "@/content/site";
 import { FooterGlobe } from "./FooterGlobe";
+import { FooterMessageCard } from "./FooterMessageCard";
 
-const socialIcons = {
-  LinkedIn: RiLinkedinBoxFill,
-  Instagram: RiInstagramFill,
-  X: RiTwitterXFill,
-  GitHub: RiGithubFill,
-  WhatsApp: RiWhatsappFill,
-};
-
-const socialColors = {
-  LinkedIn: "#0A66C2",
-  Instagram: "#E4405F",
-  X: "#F2F3F8",
-  GitHub: "#F2F3F8",
-  WhatsApp: "#25D366",
-};
+const footerSocials = [
+  { label: "LinkedIn", icon: RiLinkedinBoxFill },
+  { label: "GitHub", icon: RiGithubFill },
+  { label: "Instagram", icon: RiInstagramLine },
+] as const;
 
 export function SiteFooter() {
   return (
-    <footer data-dither-night className="relative isolate grid min-h-[58svh] items-center py-section text-night-ink lg:min-h-[66svh]">
+    <footer data-dither-night className="relative isolate grid min-h-[78svh] items-center overflow-hidden py-section text-night-ink">
       <div aria-hidden="true" className="footer-sky-fallback" />
-      <div className="page-shell grid items-center gap-section-gap md:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-        <div className="scroll-reveal grid min-w-0 justify-items-start gap-content-gap">
-          <h2 className="text-footer-title text-balance">Have a project <span className="text-night-muted">in mind?</span></h2>
-          <p className="max-w-[42ch] text-pretty text-editorial-lede text-night-muted">
-            Tell me what you’re building. I design and develop frontend experiences for SaaS products and small teams.
-          </p>
-          <Button asChild effect="dither" variant="night" className="rounded-full">
-            <Link href="/contact">Get in touch <RiArrowRightUpLine aria-hidden="true" className="action-icon" /></Link>
-          </Button>
-          <TooltipProvider delayDuration={350}>
-            <ul aria-label="Social profiles" className="flex flex-wrap gap-2">
-              {site.socialLinks.map(({ label, href }) => {
-                const Icon = socialIcons[label];
-                return (
-                  <li key={href}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button asChild variant="iconLink" size="icon" className="motion-safe:transition-transform motion-safe:hover:-translate-y-0.5">
-                          <ExternalLink href={href} aria-label={`${label} (opens in a new tab)`}>
-                            <Icon aria-hidden="true" className="size-6" style={{ color: socialColors[label] }} />
+      <div className="page-shell">
+        <div className="grid items-center gap-9 md:grid-cols-[minmax(0,1.15fr)_minmax(20rem,.85fr)] md:gap-6 lg:gap-12">
+          <div className="scroll-reveal z-10 grid min-w-0 justify-items-start gap-5 sm:gap-6">
+            <h2 className="text-footer-title text-balance">
+              <span className="block">Crafting thoughtful</span>
+              <span className="block">interfaces &amp; frontend</span>
+              <span className="block">systems.</span>
+            </h2>
+            <div className="grid gap-2.5">
+              <p className="text-editorial-caption text-night-muted">Explore my work or socials</p>
+              <nav aria-label="Social profiles and resume" className="flex flex-wrap gap-x-5 gap-y-1">
+                <TooltipProvider delayDuration={350}>
+                  {footerSocials.map(({ label, icon: Icon }) => {
+                    const profile = site.socialLinks.find((item) => item.label === label);
+                    if (!profile) return null;
+                    return (
+                      <Tooltip key={label}>
+                        <TooltipTrigger asChild>
+                          <ExternalLink href={profile.href} className="inline-flex min-h-9 items-center gap-2 text-editorial-small text-night-ink/90 transition-colors hover:text-night-action focus-visible:rounded-sm">
+                            <Icon aria-hidden="true" className="size-[1.05rem] shrink-0 text-night-muted" />
+                            {label}
                           </ExternalLink>
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>{label}</TooltipContent>
-                    </Tooltip>
-                  </li>
-                );
-              })}
-            </ul>
-          </TooltipProvider>
+                        </TooltipTrigger>
+                        <TooltipContent>Open {label} profile</TooltipContent>
+                      </Tooltip>
+                    );
+                  })}
+                </TooltipProvider>
+                <ExternalLink href={site.resumeUrl} className="inline-flex min-h-9 items-center gap-2 text-editorial-small text-night-ink/90 transition-colors hover:text-night-action focus-visible:rounded-sm">
+                  <RiFileTextLine aria-hidden="true" className="size-[1.05rem] shrink-0 text-night-muted" />
+                  Resume
+                </ExternalLink>
+              </nav>
+            </div>
+            <FooterMessageCard />
+          </div>
+          <div className="mx-auto w-full max-w-[21rem] sm:max-w-[25rem] md:max-w-[29rem] lg:max-w-[32rem]">
+            <FooterGlobe />
+          </div>
         </div>
-        <FooterGlobe />
-        <p className="text-editorial-small font-medium text-night-muted md:col-span-2">
-          @{site.copyrightYear} {site.name}
-        </p>
+        <p className="mt-6 text-editorial-caption text-night-muted">© {site.copyrightYear} Chinmaya Kumar</p>
       </div>
     </footer>
   );

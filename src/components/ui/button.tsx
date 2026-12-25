@@ -10,7 +10,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default: "bg-foreground text-background hover:bg-foreground/90",
         outline: "border-border bg-background hover:bg-accent hover:text-accent-foreground",
         iconLink: "border-transparent bg-transparent hover:bg-night/40 focus-visible:ring-night-action",
         night: "bg-night-action text-night-action-ink hover:bg-night-action-hover focus-visible:ring-night-action",
@@ -21,7 +21,7 @@ const buttonVariants = cva(
   },
 );
 
-export function Button({ className, variant, size, asChild = false, effect, type, children, ...props }: ComponentProps<"button"> &
+export function Button({ className, variant, size, asChild = false, effect = "dither", type, children, ...props }: ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & { asChild?: boolean; effect?: "dither" }) {
   const Component = asChild ? Slot : "button";
   const renderLabel = effect
