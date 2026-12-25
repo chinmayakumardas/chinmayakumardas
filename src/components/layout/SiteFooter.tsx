@@ -14,6 +14,14 @@ const socialIcons = {
   WhatsApp: RiWhatsappFill,
 };
 
+const socialColors = {
+  LinkedIn: "#0A66C2",
+  Instagram: "#E4405F",
+  X: "#F2F3F8",
+  GitHub: "#F2F3F8",
+  WhatsApp: "#25D366",
+};
+
 export function SiteFooter() {
   return (
     <footer data-dither-night className="relative isolate grid min-h-[58svh] items-center py-section text-night-ink lg:min-h-[66svh]">
@@ -35,9 +43,9 @@ export function SiteFooter() {
                   <li key={href}>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Button asChild variant="iconLink" size="icon" className="text-night-ink hover:text-night-action">
+                        <Button asChild variant="iconLink" size="icon" className="motion-safe:transition-transform motion-safe:hover:-translate-y-0.5">
                           <ExternalLink href={href} aria-label={`${label} (opens in a new tab)`}>
-                            <Icon aria-hidden="true" className="size-6" />
+                            <Icon aria-hidden="true" className="size-6" style={{ color: socialColors[label] }} />
                           </ExternalLink>
                         </Button>
                       </TooltipTrigger>

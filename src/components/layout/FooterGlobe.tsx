@@ -53,7 +53,7 @@ export function FooterGlobe() {
   return (
     <div className="mx-auto min-w-0 w-full max-w-[30rem]">
       <div ref={container} className="relative isolate aspect-square w-full" data-globe-ready={ready}>
-        {!ready && <Image src="/images/globe-preview.svg" alt="" fill className="pointer-events-none [mask-image:linear-gradient(to_bottom,black_64%,transparent_96%)]" />}
+        {!ready && <Image src="/images/globe-preview.svg" alt="" fill loading="eager" className="pointer-events-none [mask-image:linear-gradient(to_bottom,black_64%,transparent_96%)]" />}
         {hasEntered && (
           <div className="absolute inset-0">
             <GlobeBoundary onFailure={showPreview}>
