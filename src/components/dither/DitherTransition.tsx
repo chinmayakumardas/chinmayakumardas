@@ -52,7 +52,7 @@ function DitherLayers({ effect, scope = "section", ...options }: Selection & {
 
 type Selection = { effect: DitherEffect } & Omit<DitherOptions, "onReady" | "revealOnView">;
 
-const ordered: Selection = { effect: "ordered", scroll: "footer-night" };
+const ordered: Selection = { effect: "ordered" };
 const requests = new Set<Selection>();
 const listeners = new Set<() => void>();
 let selection = ordered;

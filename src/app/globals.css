@@ -25,6 +25,8 @@ body:has([data-not-found]) [data-dither-night] { display: none; }
   body:has([data-dither-journey][data-ready]) .footer-sky-fallback { display: none; }
 }
 
+body:has(footer > canvas[data-ready]) .footer-sky-fallback { display: none; }
+
 html { background-color: var(--background); }
 
 body {

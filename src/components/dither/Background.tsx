@@ -22,11 +22,12 @@ export type DitherOptions = {
   palette?: DitherPalette;
   cursor?: boolean;
   scroll?: boolean | "footer-night";
+  static?: boolean;
   onReady?: () => void;
   revealOnView?: boolean;
 };
 
-export function DitherBackground({ effect = "ordered", palette: startingPalette = "morning", cursor = true, scroll = false, onReady, revealOnView = false }: DitherOptions & {
+export function DitherBackground({ effect = "ordered", palette: startingPalette = "morning", cursor = true, scroll = false, static: isStatic = false, onReady, revealOnView = false }: DitherOptions & {
   effect?: DitherEffect;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -86,7 +87,7 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
 
     function paint() {
       if (!renderer || !canvas) return;
-      const still = reduce.matches;
+      const still = isStatic || reduce.matches;
       const paletteProgress = still ? 0 : progress;
       const eased = paletteProgress * paletteProgress * (3 - 2 * paletteProgress);
       for (let i = 0; i < palette.length; i++) palette[i] = blend(fromPalette[i], toPalette[i], eased);
@@ -100,7 +101,7 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
       }
     }
 
-    const unsubscribe = subscribe((delta) => {
+    const unsubscribe = isStatic ? () => {} : subscribe((delta) => {
       if (!renderer || reduce.matches) return;
       const cursorEase = 1 - Math.exp(-delta / pointerResponse);
       const scrollEase = 1 - Math.exp(-delta / scrollResponse);
@@ -171,9 +172,9 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
     }
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", restored);
-    if (scroll) window.addEventListener("scroll", readScroll, { passive: true });
-    if (cursor) window.addEventListener("pointermove", move, { passive: true });
-    if (cursor) document.documentElement.addEventListener("pointerleave", leave);
+    if (scroll && !isStatic) window.addEventListener("scroll", readScroll, { passive: true });
+    if (cursor && !isStatic) window.addEventListener("pointermove", move, { passive: true });
+    if (cursor && !isStatic) document.documentElement.addEventListener("pointerleave", leave);
     reduce.addEventListener("change", preferences);
     resize();
     progress = targetProgress;
@@ -192,7 +193,7 @@ export function DitherBackground({ effect = "ordered", palette: startingPalette 
       document.documentElement.removeEventListener("pointerleave", leave);
       reduce.removeEventListener("change", preferences);
     };
-  }, [cursor, effect, revealOnView, scroll, startingPalette, subscribe]);
+  }, [cursor, effect, isStatic, revealOnView, scroll, startingPalette, subscribe]);
 
   return <canvas ref={ref} className={styles.canvas} data-effect={effect} data-palette={startingPalette} data-dither-journey={scroll === "footer-night" ? "" : undefined} aria-hidden="true" />;
 }

@@ -27,7 +27,7 @@ export function HeroSection() {
             <Link href="#work">View selected work</Link>
           </Button>
           <Button asChild effect="dither" variant="outline" size="sm" className="min-h-control rounded-full">
-            <Link href="/contact">Book a call <RiArrowRightUpLine aria-hidden="true" className="action-icon" /></Link>
+            <Link href="#contact">Book a 1:1 <RiArrowRightUpLine aria-hidden="true" className="action-icon" /></Link>
           </Button>
         </div>
         <ul aria-label="Tools and technologies" className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-small text-sky-muted">

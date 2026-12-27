@@ -2,6 +2,7 @@ import { RiFileTextLine, RiGithubFill, RiInstagramLine, RiLinkedinBoxFill } from
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { site } from "@/content/site";
+import { DitherBackground } from "@/components/dither/Background";
 import { FooterGlobe } from "./FooterGlobe";
 import { FooterMessageCard } from "./FooterMessageCard";
 
@@ -14,9 +15,10 @@ const footerSocials = [
 export function SiteFooter() {
   return (
     <footer data-dither-night className="relative isolate grid min-h-[78svh] items-center overflow-hidden py-section text-night-ink">
+      <DitherBackground palette="night" cursor={false} static />
       <div aria-hidden="true" className="footer-sky-fallback" />
       <div className="page-shell">
-        <div className="grid items-center gap-layout-gap lg:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] lg:gap-12">
+        <div className="grid items-center gap-layout-gap md:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] md:gap-12">
           <div className="scroll-reveal z-10 grid min-w-0 justify-items-start gap-5 sm:gap-6">
             <h2 className="text-h1 text-balance">
               <span className="block">Crafting thoughtful</span>
@@ -38,15 +40,20 @@ export function SiteFooter() {
                             {label}
                           </ExternalLink>
                         </TooltipTrigger>
-                        <TooltipContent>Open {label} profile</TooltipContent>
+                        <TooltipContent>Open</TooltipContent>
                       </Tooltip>
                     );
                   })}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <ExternalLink href={site.resumeUrl} className="inline-flex min-h-control items-center gap-2 text-small text-night-ink/90 transition-colors hover:text-night-action focus-visible:rounded-sm">
+                        <RiFileTextLine aria-hidden="true" className="size-[1.05rem] shrink-0 text-night-muted" />
+                        Resume
+                      </ExternalLink>
+                    </TooltipTrigger>
+                    <TooltipContent>Open</TooltipContent>
+                  </Tooltip>
                 </TooltipProvider>
-                <ExternalLink href={site.resumeUrl} className="inline-flex min-h-control items-center gap-2 text-small text-night-ink/90 transition-colors hover:text-night-action focus-visible:rounded-sm">
-                  <RiFileTextLine aria-hidden="true" className="size-[1.05rem] shrink-0 text-night-muted" />
-                  Resume
-                </ExternalLink>
               </nav>
             </div>
             <FooterMessageCard />
