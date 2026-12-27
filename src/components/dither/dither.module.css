@@ -31,3 +31,6 @@
 .canvas[data-ready] {
   opacity: 1;
 }
+
+:global(footer[data-dither-night]) > .canvas { z-index: -1; }
+
